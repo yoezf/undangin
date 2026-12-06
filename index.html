@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Ubah 4 baris ini: WhatsApp membaca preview dari HTML, bukan dari config.js -->
+<!-- Ubah baris title/description/og: ini — WhatsApp membaca preview dari HTML, bukan dari config.js -->
 <title>The Wedding of Adam &amp; Hawa</title>
+<meta name="description" content="Undangan pernikahan Adam &amp; Hawa — Sabtu, 06 Februari 2027.">
 <meta property="og:title" content="The Wedding of Adam &amp; Hawa">
 <meta property="og:description" content="Sabtu, 06 Februari 2027 — Kami mengundang Anda untuk hadir.">
 <meta property="og:image" content="https://yoezf.github.io/undangin/assets/img/og.jpg">
@@ -12,14 +13,24 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/cover.webp">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="overflow-hidden bg-bg font-sans leading-relaxed text-ink antialiased">
 
-<!-- Cover -->
+<!-- Loading screen -->
+<div id="loader" class="fixed inset-0 z-[60] grid place-items-center bg-card text-accent" role="status" aria-label="Memuat undangan">
+  <div class="text-center">
+    <svg viewBox="0 0 120 70" class="ring mx-auto w-20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="45" cy="40" r="24"/><circle cx="75" cy="40" r="24"/></svg>
+    <p class="mt-3 font-script text-3xl" data-couple></p>
+  </div>
+</div>
+
+<!-- Cover / opening -->
 <div id="cover" class="cover photo-overlay fixed inset-0 z-50 grid place-items-center p-8 text-center">
   <div>
     <p class="eyebrow text-white/85">The Wedding of</p>
@@ -27,7 +38,7 @@
     <p class="eyebrow text-white/85" data-date-short></p>
     <div class="mt-10 mb-5">
       <p>Kepada Yth. Bapak/Ibu/Saudara/i</p>
-      <p class="font-serif text-2xl font-semibold" id="guest">Tamu Undangan</p>
+      <p class="font-serif text-2xl font-semibold break-words" id="guest">Tamu Undangan</p>
     </div>
     <button id="open" type="button" class="btn"><svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Buka Undangan</button>
   </div>
@@ -43,101 +54,134 @@
 </aside>
 
 <main class="mx-auto min-h-screen max-w-[520px] overflow-hidden bg-card shadow-[0_0_40px_rgb(0_0_0/.06)] lg:mr-0 lg:ml-auto lg:w-[520px]">
-  <!-- Hero: "save the date" arch, deliberately different from the cover -->
   <section id="hero" class="photo-overlay section grid min-h-svh place-content-center">
     <div class="mx-auto w-full max-w-[300px] rounded-t-full border border-white/45 px-6 pt-14 pb-10">
       <p class="eyebrow text-white/90">We are getting married</p>
       <p class="mt-3 font-script text-[clamp(3rem,14vw,4.2rem)] leading-tight" data-couple></p>
       <div class="mt-5 flex items-center justify-center gap-3 font-serif">
-        <span class="h-px w-8 bg-white/60"></span>
-        <span class="text-2xl font-semibold tracking-wider" data-date-short></span>
-        <span class="h-px w-8 bg-white/60"></span>
+        <span class="h-px w-8 bg-white/60"></span><span class="text-2xl font-semibold tracking-wider" data-date-short></span><span class="h-px w-8 bg-white/60"></span>
       </div>
       <p class="eyebrow mt-2 text-white/85" data-day></p>
     </div>
-    <p class="scroll-hint mt-10 text-[0.7rem] uppercase tracking-[0.3em] text-white/80">Gulir ke bawah<svg viewBox="0 0 24 24" class="mx-auto mt-2 size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></p>
+    <p class="scroll-hint mt-10 text-[0.7rem] tracking-[0.3em] text-white/80 uppercase">Gulir ke bawah<svg viewBox="0 0 24 24" class="mx-auto mt-2 size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></p>
   </section>
 
   <section id="quote" class="section reveal hidden bg-card">
     <span class="ornament" aria-hidden="true"></span>
-    <p class="mt-4 font-serif text-xl italic whitespace-pre-line text-muted"></p>
+    <p class="mt-4 font-serif text-xl whitespace-pre-line text-muted italic"></p>
   </section>
 
-  <section class="section bg-bg">
-    <p id="greeting" class="eyebrow reveal text-muted">Assalamu'alaikum Wr. Wb.</p>
-    <p id="opening" class="reveal mt-2">Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:</p>
+  <section id="mempelai" class="section bg-bg">
+    <p id="greeting" class="eyebrow reveal text-muted"></p>
+    <p id="opening" class="reveal mt-2"></p>
     <div id="couple"></div>
   </section>
 
-  <section class="band section reveal text-white">
+  <section class="band section reveal text-white" aria-labelledby="countdown-title">
     <p class="eyebrow text-white/85">Menuju Hari Bahagia</p>
-    <h2 class="title mt-1 font-serif text-3xl font-semibold" data-date-long></h2>
-    <div id="countdown" class="mt-6 grid grid-cols-4 gap-2.5">
+    <h2 id="countdown-title" class="title mt-1 font-serif text-3xl font-semibold" data-date-long></h2>
+    <div id="countdown" class="mt-6 grid grid-cols-4 gap-2.5" aria-live="off">
       <div class="rounded-2xl border border-white/25 bg-white/10 py-3.5 backdrop-blur-sm"><b data-u="d" class="block font-serif text-3xl font-semibold">0</b><span class="text-xs tracking-widest text-white/85 uppercase">Hari</span></div>
       <div class="rounded-2xl border border-white/25 bg-white/10 py-3.5 backdrop-blur-sm"><b data-u="h" class="block font-serif text-3xl font-semibold">0</b><span class="text-xs tracking-widest text-white/85 uppercase">Jam</span></div>
       <div class="rounded-2xl border border-white/25 bg-white/10 py-3.5 backdrop-blur-sm"><b data-u="m" class="block font-serif text-3xl font-semibold">0</b><span class="text-xs tracking-widest text-white/85 uppercase">Menit</span></div>
       <div class="rounded-2xl border border-white/25 bg-white/10 py-3.5 backdrop-blur-sm"><b data-u="s" class="block font-serif text-3xl font-semibold">0</b><span class="text-xs tracking-widest text-white/85 uppercase">Detik</span></div>
     </div>
+    <p id="countdown-done" class="mt-6 hidden font-serif text-xl italic"></p>
   </section>
 
-  <section id="events" class="section hidden bg-card">
+  <section id="acara" class="section hidden bg-card">
     <p class="eyebrow reveal text-muted">Save the Date</p>
     <h2 class="title reveal mt-1 font-serif text-3xl font-semibold">Rangkaian Acara</h2>
     <div data-list></div>
   </section>
 
-  <section id="gallery" class="section hidden bg-bg">
+  <section id="kisah" class="section hidden bg-bg">
+    <p class="eyebrow reveal text-muted">Our Journey</p>
+    <h2 class="title reveal mt-1 font-serif text-3xl font-semibold">Kisah Kami</h2>
+    <ol data-list class="timeline mt-8 grid gap-8 text-left"></ol>
+  </section>
+
+  <section id="galeri" class="section hidden bg-card">
     <p class="eyebrow reveal text-muted">Our Moments</p>
     <h2 class="title reveal mt-1 font-serif text-3xl font-semibold">Galeri</h2>
     <div data-list class="mt-6 grid grid-cols-2 gap-2"></div>
-    <dialog id="lightbox" class="m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0"><img alt="" class="max-h-[90vh] rounded-lg"></dialog>
   </section>
 
-  <section id="gifts" class="section hidden bg-card">
+  <section id="hadiah" class="section hidden bg-bg">
     <p class="eyebrow reveal text-muted">Wedding Gift</p>
     <h2 class="title reveal mt-1 font-serif text-3xl font-semibold">Amplop Digital</h2>
     <p class="reveal mt-3 text-muted">Doa restu Anda adalah karunia terindah bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui:</p>
     <div data-list></div>
   </section>
 
-  <section id="ucapan" class="section bg-bg">
+  <section id="ucapan" class="section bg-card">
     <p class="eyebrow reveal text-muted">RSVP</p>
     <h2 class="title reveal mt-1 font-serif text-3xl font-semibold">Konfirmasi &amp; Ucapan</h2>
-    <form id="rsvp" class="reveal mt-6 grid gap-3 text-left">
-      <div id="rsvp-alert" class="hidden rounded-xl border px-4 py-3 text-sm" role="status"></div>
+    <form id="rsvp" class="reveal mt-6 grid gap-3 text-left" novalidate>
+      <div id="rsvp-alert" class="hidden" role="status" aria-live="polite"></div>
+      <input type="hidden" name="guest" id="f-guest">
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px]">
       <label for="f-name" class="text-sm font-medium text-muted">Nama</label>
-      <input id="f-name" name="name" required maxlength="100" class="field">
-      <label for="f-att" class="text-sm font-medium text-muted">Kehadiran</label>
-      <select id="f-att" name="attendance" required class="field">
-        <option value="hadir">Ya, saya akan hadir</option>
-        <option value="tidak">Maaf, tidak bisa hadir</option>
-        <option value="ragu">Masih ragu</option>
-      </select>
-      <label for="f-pax" class="text-sm font-medium text-muted">Jumlah orang</label>
-      <select id="f-pax" name="pax" class="field">
-        <option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option>
-      </select>
-      <label for="f-msg" class="text-sm font-medium text-muted">Ucapan &amp; doa</label>
+      <input id="f-name" name="name" required maxlength="100" autocomplete="name" class="field">
+      <fieldset class="grid gap-2">
+        <legend class="mb-2 text-sm font-medium text-muted">Konfirmasi kehadiran</legend>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="cursor-pointer rounded-xl border border-line bg-bg px-2 py-3 text-center text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"><input type="radio" name="attendance" value="hadir" class="sr-only" checked> Hadir</label>
+          <label class="cursor-pointer rounded-xl border border-line bg-bg px-2 py-3 text-center text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"><input type="radio" name="attendance" value="tidak" class="sr-only"> Tidak hadir</label>
+          <label class="cursor-pointer rounded-xl border border-line bg-bg px-2 py-3 text-center text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"><input type="radio" name="attendance" value="ragu" class="sr-only"> Belum pasti</label>
+        </div>
+      </fieldset>
+      <div id="pax-field" class="grid gap-2">
+        <label for="f-pax" class="text-sm font-medium text-muted">Jumlah tamu</label>
+        <select id="f-pax" name="pax" class="field">
+          <option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option>
+        </select>
+      </div>
+      <label for="f-msg" class="text-sm font-medium text-muted">Ucapan &amp; doa <span class="font-normal">(opsional)</span></label>
       <textarea id="f-msg" name="message" rows="4" maxlength="1000" class="field" placeholder="Tulis ucapan untuk kedua mempelai..."></textarea>
       <button type="submit" class="btn">Kirim</button>
     </form>
-    <div id="wishes" class="mt-8 grid max-h-[480px] gap-3 overflow-y-auto text-left"></div>
+    <div id="wishes" class="mt-8 grid gap-3 text-left" aria-live="polite"></div>
+    <button id="more-wishes" type="button" class="btn btn-ghost mt-4 hidden">Muat lebih banyak</button>
   </section>
 
-  <footer class="band reveal px-6 pt-16 pb-28 text-center text-white">
+  <footer class="band reveal px-6 pt-16 pb-36 text-center text-white">
     <span class="ornament" aria-hidden="true"></span>
-    <p id="closing" class="mt-5">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
-    <p id="closing-greeting" class="eyebrow mt-5 text-white/90">Wassalamu'alaikum Wr. Wb.</p>
+    <p id="closing" class="mt-5"></p>
+    <p id="closing-greeting" class="eyebrow mt-5 text-white/90"></p>
     <p class="eyebrow mt-8 text-white/80">Kami yang berbahagia</p>
     <p class="mt-1 font-script text-5xl" data-couple></p>
+    <div class="mt-8 flex flex-wrap justify-center gap-2.5">
+      <a id="share-wa" class="btn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.4 1.6c-3.6.3-8-4.1-7.7-7.7l1.6-.4 1 2z"/></svg> Bagikan via WhatsApp</a>
+      <button id="share-copy" type="button" class="btn btn-ghost !text-white !ring-white/70"><svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Salin link</button>
+    </div>
   </footer>
 </main>
 
+<!-- Bottom navigation -->
+<nav id="bottom-nav" aria-label="Navigasi undangan" class="fixed inset-x-3 bottom-3 z-40 hidden rounded-full border border-line bg-card/90 p-1.5 shadow-lg backdrop-blur lg:right-4 lg:left-auto lg:w-[488px]">
+  <ul class="grid grid-cols-5 text-xs text-muted">
+    <li><a href="#mempelai" data-nav="mempelai" class="flex flex-col items-center gap-0.5 rounded-full py-1.5 no-underline transition"><svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c3.2-.6 7 1.5 7 5.5"/></svg>Mempelai</a></li>
+    <li><a href="#acara" data-nav="acara" class="flex flex-col items-center gap-0.5 rounded-full py-1.5 no-underline transition"><svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Acara</a></li>
+    <li><a href="#galeri" data-nav="galeri" class="flex flex-col items-center gap-0.5 rounded-full py-1.5 no-underline transition"><svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>Galeri</a></li>
+    <li><a href="#hadiah" data-nav="hadiah" class="flex flex-col items-center gap-0.5 rounded-full py-1.5 no-underline transition"><svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6 1 6-1.5S14 4 12 8"/></svg>Hadiah</a></li>
+    <li><a href="#ucapan" data-nav="ucapan" class="flex flex-col items-center gap-0.5 rounded-full py-1.5 no-underline transition"><svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ucapan</a></li>
+  </ul>
+</nav>
+
+<dialog id="lightbox" class="m-auto max-h-[100svh] max-w-[100vw] bg-transparent p-0 backdrop:bg-black/90" aria-label="Galeri foto">
+  <img alt="" class="max-h-[85svh] max-w-[95vw] rounded-lg">
+  <div class="mt-3 flex items-center justify-center gap-3 text-white">
+    <button type="button" data-lb="prev" class="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Foto sebelumnya"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <span data-lb="count" class="min-w-14 text-center text-sm"></span>
+    <button type="button" data-lb="next" class="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Foto berikutnya"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" data-lb="close" class="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Tutup"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</dialog>
+
 <audio id="audio" loop preload="none"></audio>
-<!-- Lyric subtitles, synced to the song (lyrics in config.js) -->
-<div id="lyric" aria-hidden="true" class="pointer-events-none fixed inset-x-4 bottom-20 z-40 text-center text-white lg:right-0 lg:left-auto lg:w-[520px] lg:px-6"></div>
-<button id="music" type="button" aria-label="Putar / jeda musik" class="fixed right-4 bottom-4 z-40 hidden size-12 place-items-center rounded-full bg-accent text-accent-ink shadow-lg">
+<div id="lyric" aria-hidden="true" class="pointer-events-none fixed inset-x-4 bottom-36 z-40 text-center text-white lg:right-0 lg:left-auto lg:w-[520px] lg:px-6"></div>
+<button id="music" type="button" aria-label="Musik latar" aria-pressed="false" class="fixed top-4 right-4 z-40 hidden size-12 place-items-center rounded-full bg-accent text-accent-ink shadow-lg">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
 </button>
 

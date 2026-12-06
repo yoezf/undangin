@@ -29,7 +29,25 @@ apps-script/Code.gs kode untuk Google Sheet
 5. Salin URL yang berakhiran `/exec` → tempel ke `sheetUrl` di `config.js`.
 
 Sheet inilah "dashboard"-nya: lihat siapa yang hadir, filter, hitung jumlah, download Excel.
-Untuk menyembunyikan ucapan, **hapus centang di kolom "Tampil"** (berlaku ±1 menit kemudian).
+
+| Tab | Isi |
+|---|---|
+| **RSVP** | Waktu, Nama, Kehadiran (`hadir` / `tidak` / `ragu`), Jumlah (0 jika tidak hadir), Ucapan, **Tampil**, Kode tamu |
+| **Tamu** | Daftar tamu + link personal + status dibuka & RSVP |
+| **Pengaturan** | URL undangan, nama mempelai (untuk pesan WA), centang **Ucapan perlu disetujui** |
+
+**Moderasi ucapan**
+- Ucapan berisi link atau kata spam (judi, slot, dsb.) otomatis **tidak dicentang** di kolom Tampil.
+- Centang **Ucapan perlu disetujui** di tab Pengaturan → semua ucapan baru menunggu Anda mencentang "Tampil".
+- Hapus/centang "Tampil" kapan saja; berlaku ±1 menit kemudian.
+
+**Link personal per tamu**
+1. Di tab **Tamu**, isi kolom **Nama** (wajib), **WhatsApp**, **Grup**, **Maks orang** (kosong = 2). Boleh tempel dari Excel.
+2. Menu **Undangin → Buat kode & link tamu** → kolom Kode, Link, dan tombol **Kirim WA** terisi otomatis.
+3. Kirim link `…/?u=KODE` ke tamu (atau klik **Kirim WA**). Nama tamu tampil otomatis, jumlah orang dibatasi sesuai "Maks orang".
+4. Kolom **Dibuka** & **Jumlah dibuka** terisi saat tamu membuka link; kolom **RSVP** terisi saat tamu konfirmasi.
+
+Nomor WhatsApp tidak pernah dikirim ke halaman undangan. Satu menit maksimal 30 RSVP untuk seluruh undangan (perlindungan banjir spam).
 
 > Jika `Code.gs` diubah, buka **Deploy → Manage deployments → Edit → Version: New version**.
 > Tanpa ini URL tetap menjalankan kode lama.
@@ -44,8 +62,9 @@ git push -u origin main
 Di GitHub: **Settings → Pages → Source: Deploy from a branch → main / (root)** → Save.
 Undangan tersedia di `https://USERNAME.github.io/NAMA-REPO/` dalam ±1 menit.
 
-Link untuk tamu: `https://USERNAME.github.io/NAMA-REPO/?to=Bapak%20Joko`
-(spasi = `%20`, atau ketik spasi biasa, WhatsApp akan mengubahnya otomatis).
+Link untuk tamu:
+- Personal (disarankan): `https://USERNAME.github.io/NAMA-REPO/?u=KODE` — dari tab Tamu.
+- Nama bebas: `https://USERNAME.github.io/NAMA-REPO/?to=Bapak%20Joko` (spasi = `%20`).
 
 Domain sendiri: Settings → Pages → Custom domain, lalu buat CNAME di DNS domain ke `USERNAME.github.io`.
 

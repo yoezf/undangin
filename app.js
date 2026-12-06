@@ -9,160 +9,268 @@
   const time = (iso) => fmt(iso, { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
   const calDate = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const show = (el) => el.classList.remove('hidden');
+  const couple = `${C.groom.nickname} & ${C.bride.nickname}`;
+  const params = new URLSearchParams(location.search);
+  const shareUrl = location.origin + location.pathname;
 
-  // Line icons (24×24, stroke = currentColor). Used instead of emoji so they match the theme on every device.
+  // Line icons (24×24, stroke = currentColor), used instead of emoji so they match the theme on every device.
   const ICONS = {
     mapPin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    download: '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/>',
+    gift: '<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6 1 6-1.5S14 4 12 8"/>',
   };
   const icon = (name, cls = 'size-4') =>
     `<svg viewBox="0 0 24 24" class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
-
-  // Opening/closing words come from config.js so the invitation isn't tied to one religion or family.
-  [['greeting', 'greeting'], ['opening', 'opening'], ['closing', 'closing'], ['closingGreeting', 'closing-greeting']].forEach(([key, id]) => {
-    if (C[key] === undefined) return;
-    $(`#${id}`).textContent = C[key];
-    if (!C[key]) $(`#${id}`).classList.add('hidden');
-  });
+  // "@name", "name" or an instagram.com URL → safe handle, or '' if it isn't one.
+  const igHandle = (v) => {
+    const h = String(v || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\/|^@|\/.*$/gi, '');
+    return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h : '';
+  };
 
   // ---------- Static text ----------
-  const couple = `${C.groom.nickname} & ${C.bride.nickname}`;
   document.documentElement.dataset.theme = C.theme;
   $$('[data-couple]').forEach((el) => (el.textContent = couple));
   $$('[data-date-long]').forEach((el) => (el.textContent = longDate(C.weddingAt)));
   $$('[data-day]').forEach((el) => (el.textContent = fmt(C.weddingAt, { weekday: 'long' })));
   $$('[data-date-short]').forEach((el) => (el.textContent = fmt(C.weddingAt, { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', ' . ')));
-  // No cover photo yet → themed gradient + rings ornament instead of a flat dark box.
+  [['greeting', 'greeting'], ['opening', 'opening'], ['closing', 'closing'], ['closingGreeting', 'closing-greeting']].forEach(([key, id]) => {
+    if (C[key]) $(`#${id}`).textContent = C[key];
+    else $(`#${id}`).classList.add('hidden');
+  });
+
+  // No cover photo → themed gradient + rings ornament instead of a flat dark box.
   const RINGS = `<svg viewBox="0 0 120 70" class="mx-auto mb-4 w-24 opacity-90" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
     <circle cx="45" cy="40" r="24"/><circle cx="75" cy="40" r="24"/><path d="M38 10l7-7 7 7-7 6z" fill="currentColor" stroke="none"/></svg>`;
   ['#cover', '#side', '#hero'].forEach((s) => {
     if (C.cover) $(s).style.backgroundImage = `url("${encodeURI(C.cover)}")`;
     else {
       $(s).classList.add('no-photo');
-      ($(`${s} > div`) || $(s)).insertAdjacentHTML('afterbegin', RINGS);
+      $(`${s} > div`).insertAdjacentHTML('afterbegin', RINGS);
     }
   });
-
-  const guest = new URLSearchParams(location.search).get('to')?.trim().slice(0, 100);
-  if (guest) {
-    $('#guest').textContent = guest;
-    $('#f-name').value = guest;
-  }
 
   if (C.quote) {
     $('#quote p').textContent = C.quote;
     show($('#quote'));
   }
 
-  // ---------- Couple ----------
-  // Placeholder silhouettes shown until real photos are set in config.js.
-  const AVATAR = {
-    groom: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true">
-      <path d="M8 150c0-32 23-50 52-50s52 18 52 50z" opacity=".85"/>
-      <path d="M50 100l10 22 10-22z" fill="var(--card)"/><path d="M57 106h6l2 30-5 6-5-6z" opacity=".95"/>
-      <circle cx="60" cy="60" r="25" opacity=".55"/>
-      <path d="M34 58c-1-20 11-32 27-32 15 0 27 11 26 30-5-9-14-13-26-13-12 0-21 5-27 15z"/></svg>`,
-    bride: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true">
-      <path d="M28 62c0-24 14-38 32-38s32 14 32 38v34c0 8-6 12-14 12H42c-8 0-14-4-14-12z"/>
-      <path d="M8 150c0-30 23-46 52-46s52 16 52 46z" opacity=".85"/>
-      <circle cx="60" cy="62" r="23" opacity=".55"/>
-      <path d="M37 62c2-15 11-22 23-22s21 7 23 22c-6-6-14-9-23-9s-17 3-23 9z"/></svg>`,
+  // ---------- Guest name: personal link (?u=KODE from the "Tamu" sheet) or free text (?to=Nama) ----------
+  const setGuest = (name) => {
+    $('#guest').textContent = name;
+    $('#f-name').value = name;
   };
-  $('#couple').innerHTML = [[C.groom, 'Putra dari', 'groom'], [C.bride, 'Putri dari', 'bride']].map(([p, childOf, who], i) => `
+  const freeName = params.get('to')?.trim().slice(0, 100);
+  if (freeName) setGuest(freeName);
+  const guestCode = (params.get('u') || '').trim().slice(0, 20);
+  if (guestCode && C.sheetUrl) {
+    // Also records "opened" in the sheet. Link-preview bots don't run JavaScript, so they aren't counted.
+    fetch(`${C.sheetUrl}?action=guest&code=${encodeURIComponent(guestCode)}`)
+      .then((r) => r.json())
+      .then((g) => {
+        if (!g.ok) return;
+        setGuest(g.name);
+        $('#f-guest').value = guestCode;
+        $('#f-pax').innerHTML = Array.from({ length: Math.max(1, g.maxPax) }, (_, i) => `<option value="${i + 1}">${i + 1} orang</option>`).join('');
+      })
+      .catch(() => {});
+  }
+
+  // ---------- Loading screen ----------
+  const hideLoader = () => $('#loader').classList.add('done');
+  if (C.cover) {
+    const img = new Image();
+    img.onload = img.onerror = hideLoader;
+    img.src = C.cover;
+  } else hideLoader();
+  setTimeout(hideLoader, 2500); // never block the invitation on a slow connection
+
+  // ---------- Couple ----------
+  const AVATAR = {
+    groom: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true"><path d="M8 150c0-32 23-50 52-50s52 18 52 50z" opacity=".85"/><path d="M50 100l10 22 10-22z" fill="var(--card)"/><path d="M57 106h6l2 30-5 6-5-6z" opacity=".95"/><circle cx="60" cy="60" r="25" opacity=".55"/><path d="M34 58c-1-20 11-32 27-32 15 0 27 11 26 30-5-9-14-13-26-13-12 0-21 5-27 15z"/></svg>`,
+    bride: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true"><path d="M28 62c0-24 14-38 32-38s32 14 32 38v34c0 8-6 12-14 12H42c-8 0-14-4-14-12z"/><path d="M8 150c0-30 23-46 52-46s52 16 52 46z" opacity=".85"/><circle cx="60" cy="62" r="23" opacity=".55"/><path d="M37 62c2-15 11-22 23-22s21 7 23 22c-6-6-14-9-23-9s-17 3-23 9z"/></svg>`,
+  };
+  $('#couple').innerHTML = [[C.groom, 'Putra dari', 'groom'], [C.bride, 'Putri dari', 'bride']].map(([p, childOf, who], i) => {
+    const ig = igHandle(p.instagram);
+    return `
     ${i ? '<p class="reveal my-8 font-script text-5xl text-accent">&amp;</p>' : ''}
     <div class="reveal">
       ${p.photo
-        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" class="mx-auto mt-6 mb-4 h-[230px] w-[180px] rounded-t-full rounded-b-xl border-4 border-card object-cover ring-1 ring-line">`
-        : `<div role="img" aria-label="Foto ${esc(p.nickname)} (belum ada)" class="mx-auto mt-6 mb-4 grid h-[230px] w-[180px] place-items-end overflow-hidden rounded-t-full rounded-b-xl border-4 border-card placeholder text-accent ring-1 ring-line [&>svg]:mx-auto [&>svg]:w-[82%]">${AVATAR[who]}</div>`}
+        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="180" height="230" class="mx-auto mt-6 mb-4 h-[230px] w-[180px] rounded-t-full rounded-b-xl border-4 border-card object-cover ring-1 ring-line">`
+        : `<div role="img" aria-label="Foto ${esc(p.nickname)} (belum ada)" class="placeholder mx-auto mt-6 mb-4 grid h-[230px] w-[180px] place-items-end overflow-hidden rounded-t-full rounded-b-xl border-4 border-card text-accent ring-1 ring-line [&>svg]:mx-auto [&>svg]:w-[82%]">${AVATAR[who]}</div>`}
       <p class="font-script text-5xl text-accent">${esc(p.nickname)}</p>
       <h3 class="mt-1 font-serif text-xl font-semibold">${esc(p.name)}</h3>
       ${p.parents ? `<p class="text-sm text-muted">${childOf}<br>${esc(p.parents)}</p>` : ''}
-    </div>`).join('');
+      ${p.bio ? `<p class="mx-auto mt-3 max-w-sm text-sm">${esc(p.bio)}</p>` : ''}
+      ${ig ? `<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener" class="mt-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-accent">${icon('instagram')} @${esc(ig)}</a>` : ''}
+    </div>`;
+  }).join('');
 
   // ---------- Events ----------
+  const eventEnd = (e) => (e.end ? new Date(e.end) : new Date(new Date(e.start).getTime() + 2 * 3600e3));
   if (C.events?.length) {
-    $('#events [data-list]').innerHTML = C.events.map((e) => {
+    $('#acara [data-list]').innerHTML = C.events.map((e, i) => {
       const start = new Date(e.start);
-      const end = e.end ? new Date(e.end) : new Date(start.getTime() + 2 * 3600e3);
-      const cal = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
-        action: 'TEMPLATE', text: `${e.name} – ${couple}`, dates: `${calDate(start)}/${calDate(end)}`,
-        location: [e.venue, e.address].filter(Boolean).join(', '),
+      const location = [e.venue, e.address].filter(Boolean).join(', ');
+      const gcal = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+        action: 'TEMPLATE', text: `${e.name} – ${couple}`, dates: `${calDate(start)}/${calDate(eventEnd(e))}`, location,
       });
       return `
-      <div class="card reveal">
+      <article class="card reveal">
         <h3 class="mb-3 font-serif text-2xl font-semibold text-accent">${esc(e.name)}</h3>
-        <p class="font-medium">${esc(longDate(e.start))}</p>
-        <p>Pukul ${time(e.start)} ${esc(C.timeZoneLabel)} – ${e.end ? time(e.end) : 'selesai'}</p>
+        <p class="inline-flex items-center gap-2 font-medium">${icon('calendar')} ${esc(longDate(e.start))}</p>
+        <p class="flex items-center justify-center gap-2">${icon('clock')} ${time(e.start)} ${esc(C.timeZoneLabel)} – ${e.end ? time(e.end) : 'selesai'}</p>
         <p class="mt-3 font-medium">${esc(e.venue)}</p>
         ${e.address ? `<p class="text-muted">${esc(e.address)}</p>` : ''}
-        <div class="mt-5 flex flex-wrap justify-center gap-2.5">
-          ${e.maps ? `<a class="btn" href="${esc(e.maps)}" target="_blank" rel="noopener">${icon('mapPin')} Lihat Lokasi</a>` : ''}
-          <a class="btn btn-ghost" href="${esc(cal)}" target="_blank" rel="noopener">${icon('calendar')} Simpan ke Kalender</a>
+        <div class="mt-5 flex flex-wrap justify-center gap-2">
+          ${e.maps ? `<a class="btn" href="${esc(e.maps)}" target="_blank" rel="noopener">${icon('mapPin')} Buka Maps</a>` : ''}
+          ${location ? `<button type="button" class="btn btn-ghost" data-copy="${esc(location)}">${icon('copy')} Salin alamat</button>` : ''}
+          <a class="btn btn-ghost" href="${esc(gcal)}" target="_blank" rel="noopener">${icon('calendar')} Google Calendar</a>
+          <button type="button" class="btn btn-ghost" data-ics="${i}">${icon('download')} File .ics</button>
         </div>
-      </div>`;
+      </article>`;
     }).join('');
-    show($('#events'));
+    show($('#acara'));
   }
 
-  // ---------- Gallery ----------
+  const downloadIcs = (i) => {
+    const e = C.events[i];
+    const start = new Date(e.start);
+    const ics = buildIcs({
+      uid: `${calDate(start)}-${i}@undangin`, title: `${e.name} – ${couple}`, start, end: eventEnd(e),
+      location: [e.venue, e.address].filter(Boolean).join(', '), description: e.maps || '',
+    });
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: `${e.name}.ics`,
+    });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  // ---------- Love story ----------
+  if (C.loveStories?.length) {
+    $('#kisah [data-list]').innerHTML = C.loveStories.map((s) => `
+      <li class="reveal relative pl-12">
+        <span class="absolute top-0.5 left-0 grid size-9 place-items-center rounded-full bg-accent text-accent-ink">${icon('heart')}</span>
+        ${s.date ? `<p class="eyebrow text-muted">${esc(s.date)}</p>` : ''}
+        <h3 class="font-serif text-xl font-semibold text-accent">${esc(s.title)}</h3>
+        ${s.photo ? `<img src="${esc(s.photo)}" alt="${esc(s.title)}" loading="lazy" decoding="async" class="mt-3 aspect-[4/3] w-full rounded-xl object-cover">` : ''}
+        ${s.description ? `<p class="mt-2">${esc(s.description)}</p>` : ''}
+      </li>`).join('');
+    show($('#kisah'));
+  }
+
+  // ---------- Gallery + lightbox ----------
   // Tiles 1, 4, 7… are wide; a last tile left alone in its row is made wide too, so no cell stays empty.
-  const wideTile = (i, n) => i % 3 === 0 || (i === n - 1 && i % 3 === 1);
-  const tileSize = (i, n) => (wideTile(i, n) ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]');
+  const tileSize = (i, n) => (i % 3 === 0 || (i === n - 1 && i % 3 === 1) ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]');
   if (C.gallery?.length) {
-    $('#gallery [data-list]').innerHTML = C.gallery.map((src, i) => `
-      <button type="button" data-full="${esc(src)}" aria-label="Perbesar foto ${i + 1}"
-        class="reveal cursor-zoom-in overflow-hidden rounded-lg ${tileSize(i, C.gallery.length)}">
-        <img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" class="size-full object-cover transition duration-500 hover:scale-105">
+    $('#galeri [data-list]').innerHTML = C.gallery.map((src, i) => `
+      <button type="button" data-photo="${i}" aria-label="Perbesar foto ${i + 1}" class="reveal cursor-zoom-in overflow-hidden rounded-lg ${tileSize(i, C.gallery.length)}">
+        <img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 hover:scale-105">
       </button>`).join('');
-    show($('#gallery'));
   } else {
     // No photos yet → 5 placeholder tiles so the layout is visible.
-    $('#gallery [data-list]').innerHTML = [1, 2, 3, 4, 5].map((n, i) => `
-      <div role="img" aria-label="Foto ${n} (belum ada)"
-        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg placeholder text-accent ${tileSize(i, 5)}">
-        <svg viewBox="0 0 24 24" class="w-10 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+    $('#galeri [data-list]').innerHTML = [1, 2, 3, 4, 5].map((n, i) => `
+      <div role="img" aria-label="Foto ${n} (belum ada)" class="reveal placeholder grid place-content-center justify-items-center gap-1 rounded-lg text-accent ${tileSize(i, 5)}">
+        <svg viewBox="0 0 24 24" class="w-10 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
         <span class="text-xs tracking-widest uppercase opacity-70">Foto ${n}</span>
       </div>`).join('');
-    show($('#gallery'));
   }
+  show($('#galeri'));
+
+  const lb = $('#lightbox');
+  let lbIndex = 0;
+  const lbShow = (i) => {
+    lbIndex = (i + C.gallery.length) % C.gallery.length;
+    $('img', lb).src = C.gallery[lbIndex];
+    $('img', lb).alt = `Foto ${lbIndex + 1}`;
+    $('[data-lb="count"]', lb).textContent = `${lbIndex + 1} / ${C.gallery.length}`;
+  };
+  lb.addEventListener('click', (ev) => {
+    const action = ev.target.closest('[data-lb]')?.dataset.lb;
+    if (action === 'prev') lbShow(lbIndex - 1);
+    else if (action === 'next') lbShow(lbIndex + 1);
+    else if (action === 'close' || ev.target === lb) lb.close();
+  });
+  lb.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') lbShow(lbIndex - 1);
+    if (ev.key === 'ArrowRight') lbShow(lbIndex + 1);
+  });
+  let touchX = null;
+  lb.addEventListener('touchstart', (ev) => (touchX = ev.touches[0].clientX), { passive: true });
+  lb.addEventListener('touchend', (ev) => {
+    const dx = ev.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) lbShow(lbIndex + (dx < 0 ? 1 : -1));
+  });
 
   // ---------- Gifts ----------
-  if (C.gifts?.length) {
-    $('#gifts [data-list]').innerHTML = C.gifts.map((g) => `
+  if (C.gifts?.length || C.giftAddress) {
+    $('#hadiah [data-list]').innerHTML = (C.gifts || []).map((g) => `
       <div class="card reveal flex items-center justify-between gap-4 text-left">
-        <div>
+        <div class="min-w-0">
           <p class="eyebrow text-muted">${esc(g.bank)}</p>
-          <p class="text-lg font-medium tracking-wide">${esc(g.number)}</p>
+          <p class="text-lg font-medium tracking-wide break-all">${esc(g.number)}</p>
           <p class="text-sm text-muted">a.n. ${esc(g.name)}</p>
         </div>
         <button type="button" class="btn btn-ghost" data-copy="${esc(String(g.number).replace(/\s+/g, ''))}">${icon('copy')} Salin</button>
-      </div>`).join('');
-    show($('#gifts'));
+      </div>`).join('') + (C.giftAddress ? `
+      <div class="card reveal text-left">
+        <p class="eyebrow inline-flex items-center gap-2 text-muted">${icon('gift')} Kirim kado fisik</p>
+        <p class="mt-2 whitespace-pre-line">${esc(C.giftAddress)}</p>
+        <button type="button" class="btn btn-ghost mt-4" data-copy="${esc(C.giftAddress)}">${icon('copy')} Salin alamat</button>
+      </div>` : '');
+    show($('#hadiah'));
   }
 
-  // ---------- Cover & music ----------
+  // ---------- Cover, music, bottom nav ----------
   const audio = $('#audio');
   const musicBtn = $('#music');
+  const MUSIC_KEY = 'undangin-music';
   if (C.music) audio.src = C.music;
-  const play = () => audio.play().then(() => musicBtn.classList.add('playing')).catch(() => {});
+  const setPlaying = (on) => {
+    musicBtn.classList.toggle('playing', on);
+    musicBtn.setAttribute('aria-pressed', String(on));
+  };
+  const play = () => audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
 
   $('#open').addEventListener('click', () => {
     $('#cover').classList.add('opened');
     document.body.classList.remove('overflow-hidden');
+    show($('#bottom-nav'));
     if (C.music) {
       musicBtn.classList.replace('hidden', 'grid');
-      play(); // browsers only allow audio after a user tap
+      // Browsers only allow audio after a tap; respect a "music off" choice made earlier this session.
+      if (sessionStorage.getItem(MUSIC_KEY) !== 'off') play();
     }
   });
   musicBtn.addEventListener('click', () => {
-    if (audio.paused) play();
-    else { audio.pause(); musicBtn.classList.remove('playing'); }
+    if (audio.paused) {
+      sessionStorage.setItem(MUSIC_KEY, 'on');
+      play();
+    } else {
+      sessionStorage.setItem(MUSIC_KEY, 'off');
+      audio.pause();
+      setPlaying(false);
+    }
   });
+
+  const navLinks = $$('[data-nav]');
+  const navIo = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    navLinks.forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === e.target.id)));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  navLinks.forEach((a) => {
+    const target = document.getElementById(a.dataset.nav);
+    if (!target || target.classList.contains('hidden')) a.parentElement.remove();
+    else navIo.observe(target);
+  });
+  $('#bottom-nav ul').style.gridTemplateColumns = `repeat(${$$('[data-nav]').length}, minmax(0, 1fr))`;
 
   // ---------- Lyric subtitles ----------
   const lyricBox = $('#lyric');
@@ -170,18 +278,16 @@
   let current = -2;
   const syncLyric = () => {
     if (!C.lyrics) return;
-    lines ??= parseLrc(C.lyrics); // parsed lazily so config can still change before the first play
+    lines ??= parseLrc(C.lyrics);
     const i = lyricAt(lines, audio.currentTime);
-    if (i !== current) {
-      current = i;
-      const line = lines[i];
-      if (!line?.text) lyricBox.innerHTML = ''; // before the first line or an instrumental gap
-      else {
-        // Fill over the time until the next line, capped so long gaps don't stall the effect.
-        const next = lines[i + 1]?.t ?? line.t + 5;
-        const dur = Math.min(Math.max(next - audio.currentTime, 0.8), 10).toFixed(2);
-        lyricBox.innerHTML = `<span class="lyric-line"><span style="--dur:${dur}s">${esc(line.text)}</span></span>`;
-      }
+    if (i === current) return;
+    current = i;
+    const line = lines[i];
+    if (!line?.text) lyricBox.innerHTML = '';
+    else {
+      const next = lines[i + 1]?.t ?? line.t + 5;
+      const dur = Math.min(Math.max(next - audio.currentTime, 0.8), 10).toFixed(2);
+      lyricBox.innerHTML = `<span class="lyric-line"><span style="--dur:${dur}s">${esc(line.text)}</span></span>`;
     }
   };
   // timeupdate fires ~4×/s and, unlike requestAnimationFrame, keeps firing in background tabs.
@@ -190,78 +296,122 @@
   audio.addEventListener('pause', () => lyricBox.classList.add('paused'));
   audio.addEventListener('seeked', () => { current = -2; syncLyric(); });
 
-  // ---------- Countdown ----------
+  // ---------- Countdown (stops once the day arrives) ----------
   const target = new Date(C.weddingAt).getTime();
   const tick = () => {
-    const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const s = Math.floor((target - Date.now()) / 1000);
+    if (s <= 0) {
+      clearInterval(timer);
+      $('#countdown').classList.add('hidden');
+      const done = $('#countdown-done');
+      done.textContent = 'Hari bahagia telah tiba. Terima kasih atas doa dan restu Anda.';
+      show(done);
+      return;
+    }
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     $$('#countdown [data-u]').forEach((el) => (el.textContent = v[el.dataset.u]));
   };
+  const timer = setInterval(tick, 1000);
   tick();
-  setInterval(tick, 1000);
 
-  // ---------- Copy, lightbox ----------
+  // ---------- Copy, ICS, gallery clicks ----------
+  const flash = (btn, html) => {
+    const original = btn.innerHTML;
+    btn.innerHTML = html;
+    setTimeout(() => (btn.innerHTML = original), 2000);
+  };
   document.addEventListener('click', async (ev) => {
     const copy = ev.target.closest('[data-copy]');
     if (copy) {
-      await navigator.clipboard.writeText(copy.dataset.copy);
-      const original = copy.innerHTML;
-      copy.innerHTML = `${icon('check')} Tersalin`;
-      setTimeout(() => (copy.innerHTML = original), 2000);
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy);
+        flash(copy, `${icon('check')} Tersalin`);
+      } catch {
+        flash(copy, `${icon('alert')} Gagal menyalin`);
+      }
     }
-    const full = ev.target.closest('[data-full]');
-    if (full) {
-      $('#lightbox img').src = full.dataset.full;
-      $('#lightbox').showModal();
+    const ics = ev.target.closest('[data-ics]');
+    if (ics) downloadIcs(Number(ics.dataset.ics));
+    const photo = ev.target.closest('[data-photo]');
+    if (photo) {
+      lbShow(Number(photo.dataset.photo));
+      lb.showModal();
     }
   });
-  $('#lightbox').addEventListener('click', () => $('#lightbox').close());
 
-  // ---------- RSVP & wishes (Google Sheet via Apps Script) ----------
-  const LABEL = { hadir: `${icon('check', 'size-3.5')} Hadir`, tidak: 'Tidak hadir', ragu: 'Masih ragu' };
-  const wishHtml = (w) => `
-    <div class="rounded-2xl border border-line bg-card p-4">
-      <strong class="block font-medium">${esc(w.name)}</strong>
-      <small class="inline-flex items-center gap-1 text-muted">${LABEL[w.attendance] ?? ''}${w.time ? ' · ' + esc(fmt(w.time, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>
-      <p class="mt-1.5 whitespace-pre-line">${esc(w.message)}</p>
-    </div>`;
+  // ---------- Share ----------
+  const shareText = `Undangan pernikahan ${couple} — ${longDate(C.weddingAt)}.\n${shareUrl}`;
+  $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  $('#share-copy').dataset.copy = shareUrl;
+
+  // ---------- RSVP (Google Sheet via Apps Script) ----------
+  const form = $('#rsvp');
+  const paxField = $('#pax-field');
+  const syncPax = () => paxField.classList.toggle('hidden', form.attendance.value !== 'hadir');
+  form.addEventListener('change', syncPax);
+  syncPax();
+
   const alertBox = (msg, ok) => {
     const a = $('#rsvp-alert');
     a.innerHTML = `${icon(ok ? 'heart' : 'alert', 'size-5')}<span>${esc(msg)}</span>`;
-    a.className = `flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${ok ? 'border-accent text-accent' : 'border-red-600 text-red-600'}`;
+    a.className = `flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${ok ? 'border-accent text-accent' : 'border-red-600 text-red-700'}`;
   };
 
-  if (C.sheetUrl) {
-    fetch(C.sheetUrl)
-      .then((r) => r.json())
-      .then((list) => ($('#wishes').innerHTML = list.map(wishHtml).join('')))
-      .catch(() => {});
-  }
+  const LABEL = { hadir: `${icon('check', 'size-3.5')} Hadir`, tidak: 'Tidak hadir', ragu: 'Belum pasti' };
+  const wishHtml = (w) => `
+    <article class="rounded-2xl border border-line bg-bg p-4">
+      <strong class="block font-medium">${esc(w.name)}</strong>
+      <small class="inline-flex items-center gap-1 text-muted">${LABEL[w.attendance] ?? ''} · ${esc(fmt(w.time, { day: 'numeric', month: 'short', year: 'numeric' }))}</small>
+      <p class="mt-1.5 whitespace-pre-line">${esc(w.message)}</p>
+    </article>`;
 
-  $('#rsvp').addEventListener('submit', async (ev) => {
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const form = ev.target;
-    const btn = $('button[type=submit]', form);
+    if (!form.name.value.trim()) {
+      alertBox('Nama wajib diisi.', false);
+      return form.name.focus();
+    }
     if (!C.sheetUrl) return alertBox('RSVP belum tersambung ke Google Sheet (isi sheetUrl di config.js).', false);
-
+    const btn = $('button[type=submit]', form);
     btn.disabled = true;
     btn.textContent = 'Mengirim...';
     try {
+      const body = new URLSearchParams(new FormData(form));
+      if (form.attendance.value !== 'hadir') body.delete('pax');
       // URLSearchParams body = "simple" CORS request, so Apps Script accepts it without a preflight.
-      const res = await fetch(C.sheetUrl, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
-      const out = await res.json();
-      if (!out.ok) throw new Error(out.error);
-      const data = Object.fromEntries(new FormData(form));
-      if (data.message.trim()) $('#wishes').insertAdjacentHTML('afterbegin', wishHtml({ ...data, time: new Date().toISOString() }));
-      alertBox('Terima kasih! Konfirmasi dan ucapan Anda sudah kami terima.', true);
+      const out = await (await fetch(C.sheetUrl, { method: 'POST', body })).json();
+      if (!out.ok) throw new Error(out.error || 'Gagal mengirim. Coba lagi.');
+      if (out.wish?.message && out.visible) $('#wishes').insertAdjacentHTML('afterbegin', wishHtml(out.wish));
+      alertBox(out.wish?.message && !out.visible
+        ? 'Terima kasih! Konfirmasi tersimpan, ucapan Anda akan tampil setelah disetujui.'
+        : out.wish?.message ? 'Terima kasih! Konfirmasi dan ucapan Anda sudah kami terima.' : 'Terima kasih! Konfirmasi Anda sudah kami terima.', true);
       form.message.value = '';
     } catch (err) {
-      alertBox(err.message && err.message !== 'Failed to fetch' ? err.message : 'Gagal mengirim, periksa koneksi lalu coba lagi.', false);
+      alertBox(err.message === 'Failed to fetch' ? 'Gagal mengirim, periksa koneksi lalu coba lagi.' : err.message, false);
     } finally {
       btn.disabled = false;
       btn.textContent = 'Kirim';
     }
   });
+
+  // ---------- Guestbook (paginated) ----------
+  let nextPage = 1;
+  const moreBtn = $('#more-wishes');
+  const loadWishes = async () => {
+    if (!nextPage || !C.sheetUrl) return;
+    moreBtn.disabled = true;
+    try {
+      const out = await (await fetch(`${C.sheetUrl}?action=wishes&page=${nextPage}`)).json();
+      $('#wishes').insertAdjacentHTML('beforeend', (out.data || []).map(wishHtml).join(''));
+      nextPage = out.next;
+    } catch {
+      // Network hiccup: keep the button so the guest can retry.
+    }
+    moreBtn.disabled = false;
+    moreBtn.classList.toggle('hidden', !nextPage);
+  };
+  moreBtn.addEventListener('click', loadWishes);
+  loadWishes();
 
   // ---------- Reveal on scroll ----------
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {

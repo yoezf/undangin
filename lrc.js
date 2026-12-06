@@ -16,4 +16,18 @@ function lyricAt(lines, time) {
   return i;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseLrc, lyricAt };
+// Escapes text for an iCalendar property value (RFC 5545 §3.3.11).
+const icsEscape = (s) => String(s ?? '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
+
+// Builds a minimal one-event .ics file. Dates are Date objects; output uses UTC.
+function buildIcs({ uid, title, start, end, location, description }) {
+  const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Undangin//ID', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:${uid}`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    `SUMMARY:${icsEscape(title)}`, `LOCATION:${icsEscape(location)}`, `DESCRIPTION:${icsEscape(description)}`,
+    'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+if (typeof module !== 'undefined') module.exports = { parseLrc, lyricAt, icsEscape, buildIcs };

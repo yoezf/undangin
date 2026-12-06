@@ -26,13 +26,21 @@ window.UNDANGAN = {
     name: 'Adam',
     parents: 'Bapak Hendra Pratama & Ibu Sari Wulandari',
     photo: 'assets/img/adam.webp',
+    instagram: '',   // contoh: '@namaakun' — kosong = tidak tampil
+    bio: '',         // deskripsi singkat, kosong = tidak tampil
   },
   bride: {
     nickname: 'Hawa',
     name: 'Hawa',
     parents: 'Bapak Agus Setiawan & Ibu Rina Marlina',
     photo: 'assets/img/hawa.webp',
+    instagram: '',
+    bio: '',
   },
+
+  // Kisah cinta (timeline). Kosong = bagian tidak tampil. Contoh satu item:
+  //   { title: 'Pertama bertemu', date: 'Maret 2021', description: 'Cerita singkat...', photo: 'assets/img/kisah-1.webp' },
+  loveStories: [],
 
   // Salam & kalimat pembuka/penutup. Kosongkan ('') untuk menyembunyikan.
   greeting: "Assalamu'alaikum Wr. Wb.",
@@ -53,6 +61,8 @@ window.UNDANGAN = {
     { bank: 'BCA', number: '1234 5678 90', name: 'Adam' },
     { bank: 'DANA', number: '0812 3456 7890', name: 'Hawa' },
   ],
+  // Alamat kirim kado fisik (boleh beberapa baris). Kosong = tidak tampil.
+  giftAddress: '',
 
   // Urutan tampil: foto ke-1, 4, 7, ... lebar (landscape); lainnya tegak (portrait).
   // Foto terakhir yang sendirian di barisnya otomatis dibuat lebar. Kosong = 5 kotak foto dummy.

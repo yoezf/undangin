@@ -92,3 +92,20 @@ dialog::backdrop { background: rgb(0 0 0 / .9); }
 
 .scroll-hint svg { animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(6px); } }
+/* ---------- v2 additions ---------- */
+
+/* Loading screen: fades out once the cover photo is ready (or after a short timeout). */
+#loader { transition: opacity .6s ease, visibility .6s; }
+#loader.done { opacity: 0; visibility: hidden; }
+#loader .ring { animation: pulse-ring 1.4s ease-in-out infinite; }
+@keyframes pulse-ring { 50% { transform: scale(1.08); opacity: .6; } }
+
+/* Opening: cover content lifts away before the cover slides up. */
+.cover.opened > div { transform: translateY(-30px) scale(.97); opacity: 0; transition: all .6s ease; }
+
+/* Bottom navigation: active item highlighted. */
+#bottom-nav a[aria-current="true"] { color: var(--accent-ink); background: var(--accent); }
+
+/* Love story timeline line. */
+.timeline { position: relative; }
+.timeline::before { content: ""; position: absolute; top: .5rem; bottom: .5rem; left: 1.1rem; width: 1px; background: var(--line); }
