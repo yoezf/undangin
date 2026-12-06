@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@source "../index.html";
+@source "../app.js";
+
+/* Theme colors live in CSS variables so one data-theme attribute switches the whole page. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--line);
+  --font-sans: "Jost", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-script: "Great Vibes", cursive;
+}
+
+:root, [data-theme="classic"] { --bg:#faf6ef; --card:#fffdf8; --ink:#3d3329; --muted:#8a7b69; --accent:#b08d57; --accent-ink:#fff; --line:#e8dcc8; }
+[data-theme="sage"]  { --bg:#f3f5ef; --card:#fbfcf8; --ink:#2f3a2c; --muted:#6f7d68; --accent:#7d9471; --accent-ink:#fff; --line:#dbe3d3; }
+[data-theme="night"] { --bg:#141b2d; --card:#1c2540; --ink:#f1ead9; --muted:#a8a28f; --accent:#d4b06a; --accent-ink:#141b2d; --line:#2d385a; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink no-underline transition hover:-translate-y-px hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50; }
+  .btn-ghost { @apply bg-transparent text-accent ring-1 ring-accent; }
+  .eyebrow { @apply text-[0.72rem] uppercase tracking-[0.3em]; }
+  .section { @apply border-b border-line px-6 py-18 text-center md:px-12 md:py-20; }
+  .card { @apply mt-6 rounded-[20px] border border-line bg-bg px-5 py-8; }
+  .field { @apply w-full rounded-xl border border-line bg-card px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-accent; }
+  .photo-overlay { @apply relative bg-neutral-800 bg-cover bg-center text-white before:absolute before:inset-0 before:bg-linear-to-b before:from-black/20 before:to-black/65 *:relative; }
+}
+
+.cover { transition: transform 1s cubic-bezier(.7,0,.3,1), opacity 1s; }
+.cover.opened { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s, transform .9s; }
+.reveal.in { opacity: 1; transform: none; }
+.playing svg { animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+dialog::backdrop { background: rgb(0 0 0 / .9); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

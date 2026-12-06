@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ubah 4 baris ini: WhatsApp membaca preview dari HTML, bukan dari config.js -->
+<title>The Wedding of Adam &amp; Hawa</title>
+<meta property="og:title" content="The Wedding of Adam &amp; Hawa">
+<meta property="og:description" content="Sabtu, 06 Februari 2027 — Kami mengundang Anda untuk hadir.">
+<meta property="og:image" content="assets/img/cover.jpg">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="overflow-hidden bg-bg font-sans font-light leading-relaxed text-ink antialiased">
+
+<!-- Cover -->
+<div id="cover" class="cover photo-overlay fixed inset-0 z-50 grid place-items-center p-8 text-center">
+  <div>
+    <p class="eyebrow text-white/85">The Wedding of</p>
+    <h1 class="my-2 font-script text-[clamp(3rem,14vw,4.5rem)] leading-tight" data-couple></h1>
+    <p class="eyebrow text-white/85" data-date-short></p>
+    <div class="mt-10 mb-5">
+      <p>Kepada Yth. Bapak/Ibu/Saudara/i</p>
+      <p class="font-serif text-2xl font-semibold" id="guest">Tamu Undangan</p>
+    </div>
+    <button id="open" type="button" class="btn">✉ Buka Undangan</button>
+  </div>
+</div>
+
+<!-- Desktop: fixed photo panel on the left -->
+<aside id="side" class="photo-overlay hidden lg:fixed lg:inset-y-0 lg:right-[520px] lg:left-0 lg:grid lg:items-end lg:justify-items-start lg:p-16" aria-hidden="true">
+  <div>
+    <p class="eyebrow text-white/85">The Wedding of</p>
+    <p class="font-script text-7xl leading-tight" data-couple></p>
+    <p class="eyebrow text-white/85" data-date-long></p>
+  </div>
+</aside>
+
+<main class="mx-auto min-h-screen max-w-[520px] overflow-hidden bg-card shadow-[0_0_40px_rgb(0_0_0/.06)] lg:mr-0 lg:ml-auto lg:w-[520px]">
+  <section id="hero" class="photo-overlay section grid min-h-svh place-content-center gap-2">
+    <p class="eyebrow text-white/90">The Wedding of</p>
+    <p class="font-script text-[clamp(3.2rem,15vw,4.5rem)] leading-tight" data-couple></p>
+    <p class="eyebrow text-white/90" data-date-long></p>
+  </section>
+
+  <section id="quote" class="section reveal hidden">
+    <p class="font-serif text-xl italic text-muted whitespace-pre-line"></p>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow reveal text-muted">Assalamu'alaikum Wr. Wb.</p>
+    <p class="reveal mt-2">Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:</p>
+    <div id="couple"></div>
+  </section>
+
+  <section class="section reveal">
+    <p class="eyebrow text-muted">Menuju Hari Bahagia</p>
+    <h2 class="mt-1 font-serif text-3xl font-semibold" data-date-long></h2>
+    <div id="countdown" class="mt-6 grid grid-cols-4 gap-2.5">
+      <div class="rounded-2xl border border-line bg-bg py-3.5"><b data-u="d" class="block font-serif text-3xl font-semibold text-accent">0</b><span class="text-xs uppercase tracking-widest text-muted">Hari</span></div>
+      <div class="rounded-2xl border border-line bg-bg py-3.5"><b data-u="h" class="block font-serif text-3xl font-semibold text-accent">0</b><span class="text-xs uppercase tracking-widest text-muted">Jam</span></div>
+      <div class="rounded-2xl border border-line bg-bg py-3.5"><b data-u="m" class="block font-serif text-3xl font-semibold text-accent">0</b><span class="text-xs uppercase tracking-widest text-muted">Menit</span></div>
+      <div class="rounded-2xl border border-line bg-bg py-3.5"><b data-u="s" class="block font-serif text-3xl font-semibold text-accent">0</b><span class="text-xs uppercase tracking-widest text-muted">Detik</span></div>
+    </div>
+  </section>
+
+  <section id="events" class="section hidden">
+    <p class="eyebrow reveal text-muted">Save the Date</p>
+    <h2 class="reveal mt-1 font-serif text-3xl font-semibold">Rangkaian Acara</h2>
+    <div data-list></div>
+  </section>
+
+  <section id="gallery" class="section hidden">
+    <p class="eyebrow reveal text-muted">Our Moments</p>
+    <h2 class="reveal mt-1 font-serif text-3xl font-semibold">Galeri</h2>
+    <div data-list class="mt-6 grid grid-cols-2 gap-2"></div>
+    <dialog id="lightbox" class="m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0"><img alt="" class="max-h-[90vh] rounded-lg"></dialog>
+  </section>
+
+  <section id="gifts" class="section hidden">
+    <p class="eyebrow reveal text-muted">Wedding Gift</p>
+    <h2 class="reveal mt-1 font-serif text-3xl font-semibold">Amplop Digital</h2>
+    <p class="reveal mt-2 text-muted">Doa restu Anda adalah karunia terindah bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui:</p>
+    <div data-list></div>
+  </section>
+
+  <section id="ucapan" class="section">
+    <p class="eyebrow reveal text-muted">RSVP</p>
+    <h2 class="reveal mt-1 font-serif text-3xl font-semibold">Konfirmasi &amp; Ucapan</h2>
+    <form id="rsvp" class="reveal mt-6 grid gap-3 text-left">
+      <div id="rsvp-alert" class="hidden rounded-xl border px-4 py-3 text-sm" role="status"></div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px]">
+      <label for="f-name" class="text-sm text-muted">Nama</label>
+      <input id="f-name" name="name" required maxlength="100" class="field">
+      <label for="f-att" class="text-sm text-muted">Kehadiran</label>
+      <select id="f-att" name="attendance" required class="field">
+        <option value="hadir">Ya, saya akan hadir</option>
+        <option value="tidak">Maaf, tidak bisa hadir</option>
+        <option value="ragu">Masih ragu</option>
+      </select>
+      <label for="f-pax" class="text-sm text-muted">Jumlah orang</label>
+      <select id="f-pax" name="pax" class="field">
+        <option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option>
+      </select>
+      <label for="f-msg" class="text-sm text-muted">Ucapan &amp; doa</label>
+      <textarea id="f-msg" name="message" rows="4" maxlength="1000" class="field" placeholder="Tulis ucapan untuk kedua mempelai..."></textarea>
+      <button type="submit" class="btn">Kirim</button>
+    </form>
+    <div id="wishes" class="mt-8 grid max-h-[480px] gap-3 overflow-y-auto text-left"></div>
+  </section>
+
+  <footer class="reveal px-6 pt-16 pb-24 text-center">
+    <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+    <p class="eyebrow mt-6 text-muted">Kami yang berbahagia</p>
+    <p class="font-script text-5xl text-accent" data-couple></p>
+  </footer>
+</main>
+
+<audio id="audio" loop preload="none"></audio>
+<button id="music" type="button" aria-label="Putar / jeda musik" class="fixed right-4 bottom-4 z-40 hidden size-12 place-items-center rounded-full bg-accent text-accent-ink shadow-lg">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+</button>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+// ======================================================================
+//  EDIT FILE INI untuk mengisi data undangan.
+//  Foto & musik: taruh di folder assets/ lalu tulis path-nya di sini.
+//  Kosongkan ('') jika tidak dipakai.
+//  Jangan lupa juga ubah <title> dan meta og: di index.html (untuk preview WhatsApp).
+// ======================================================================
+window.UNDANGAN = {
+  theme: 'classic',            // 'classic' | 'sage' | 'night'
+  timeZone: 'Asia/Jakarta',    // Asia/Jakarta (WIB) | Asia/Makassar (WITA) | Asia/Jayapura (WIT)
+  timeZoneLabel: 'WIB',
+
+  cover: '',                   // contoh: 'assets/img/cover.jpg'
+  music: '',                   // contoh: 'assets/music.mp3'
+  weddingAt: '2027-02-06T08:00:00+07:00', // untuk hitung mundur
+
+  groom: {
+    nickname: 'Adam',
+    name: 'Adam',
+    parents: 'Bapak Hendra Pratama & Ibu Sari Wulandari',
+    photo: '',
+  },
+  bride: {
+    nickname: 'Hawa',
+    name: 'Hawa',
+    parents: 'Bapak Agus Setiawan & Ibu Rina Marlina',
+    photo: '',
+  },
+
+  quote: 'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.\n— QS. Ar-Rum: 21',
+
+  events: [
+    { name: 'Akad Nikah', start: '2027-02-06T08:00:00+07:00', end: '2027-02-06T10:00:00+07:00',
+      venue: 'Masjid Al-Ikhlas', address: 'Jl. Melati No. 12, Bandung', maps: 'https://maps.google.com/?q=Masjid+Al-Ikhlas+Bandung' },
+    { name: 'Resepsi', start: '2027-02-06T11:00:00+07:00', end: '', // '' = "s.d. selesai"
+      venue: 'Gedung Serbaguna Mawar', address: 'Jl. Mawar No. 5, Bandung', maps: 'https://maps.google.com/?q=Bandung' },
+  ],
+
+  gifts: [
+    { bank: 'BCA', number: '1234 5678 90', name: 'Adam' },
+    { bank: 'DANA', number: '0812 3456 7890', name: 'Hawa' },
+  ],
+
+  gallery: [
+    // 'assets/img/1.jpg', 'assets/img/2.jpg',
+  ],
+
+  // URL Web App dari Google Apps Script (lihat README). Kosong = form RSVP tampil tapi belum tersambung.
+  sheetUrl: '',
+};
