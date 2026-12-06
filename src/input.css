@@ -17,9 +17,12 @@
   --font-script: "Great Vibes", cursive;
 }
 
-:root, [data-theme="classic"] { --bg:#faf6ef; --card:#fffdf8; --ink:#3d3329; --muted:#6b5d4d; --accent:#b08d57; --accent-ink:#fff; --line:#e8dcc8; }
-[data-theme="sage"]  { --bg:#f3f5ef; --card:#fbfcf8; --ink:#2f3a2c; --muted:#55634f; --accent:#7d9471; --accent-ink:#fff; --line:#dbe3d3; }
-[data-theme="night"] { --bg:#141b2d; --card:#1c2540; --ink:#f1ead9; --muted:#a8a28f; --accent:#d4b06a; --accent-ink:#141b2d; --line:#2d385a; }
+:root, [data-theme="classic"] { --bg:#faf6ef; --card:#fffdf8; --ink:#3d3329; --muted:#6b5d4d; --accent:#b08d57; --accent-ink:#fff; --line:#e8dcc8;
+  --band-1:#2b2118; --band-2:#8a6a40; --glow:255 238 205; --ph-1:#f4ead9; --ph-2:#e0cba6; }
+[data-theme="sage"]  { --bg:#f3f5ef; --card:#fbfcf8; --ink:#2f3a2c; --muted:#55634f; --accent:#7d9471; --accent-ink:#fff; --line:#dbe3d3;
+  --band-1:#1c2619; --band-2:#5d7551; --glow:226 240 214; --ph-1:#e7eddf; --ph-2:#c6d4ba; }
+[data-theme="night"] { --bg:#141b2d; --card:#1c2540; --ink:#f1ead9; --muted:#a8a28f; --accent:#d4b06a; --accent-ink:#141b2d; --line:#2d385a;
+  --band-1:#080d1a; --band-2:#27355f; --glow:212 176 106; --ph-1:#222d4d; --ph-2:#33426e; }
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink no-underline transition hover:-translate-y-px hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50; }
@@ -46,11 +49,14 @@ dialog::backdrop { background: rgb(0 0 0 / .9); }
 /* No cover photo yet: themed gradient with soft circles instead of a flat dark box. */
 .photo-overlay.no-photo, .band {
   background-image:
-    radial-gradient(circle at 15% 12%, rgb(255 255 255 / .14) 0 14%, transparent 14.5%),
-    radial-gradient(circle at 88% 85%, rgb(255 255 255 / .10) 0 22%, transparent 22.5%),
-    radial-gradient(circle at 80% 18%, rgb(255 255 255 / .06) 0 8%, transparent 8.5%),
-    linear-gradient(160deg, color-mix(in srgb, var(--accent) 80%, #000), color-mix(in srgb, var(--accent) 35%, #000));
+    radial-gradient(circle at 15% 12%, rgb(var(--glow) / .16) 0 14%, transparent 14.5%),
+    radial-gradient(circle at 88% 85%, rgb(var(--glow) / .11) 0 22%, transparent 22.5%),
+    radial-gradient(circle at 80% 18%, rgb(var(--glow) / .07) 0 8%, transparent 8.5%),
+    linear-gradient(160deg, var(--band-2), var(--band-1));
 }
+
+/* Photo placeholders: soft tint of the theme, icon in the accent colour. */
+.placeholder { background-image: linear-gradient(160deg, var(--ph-1), var(--ph-2)); }
 
 /* Lyric subtitles: each line slides in, then fills left→right over the line's duration (karaoke style). */
 .lyric-line {

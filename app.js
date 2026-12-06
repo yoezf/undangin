@@ -77,7 +77,7 @@
     <div class="reveal">
       ${p.photo
         ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" class="mx-auto mt-6 mb-4 h-[230px] w-[180px] rounded-t-full rounded-b-xl border-4 border-card object-cover ring-1 ring-line">`
-        : `<div role="img" aria-label="Foto ${esc(p.nickname)} (belum ada)" class="mx-auto mt-6 mb-4 grid h-[230px] w-[180px] place-items-end overflow-hidden rounded-t-full rounded-b-xl border-4 border-card bg-linear-to-b from-accent/10 to-accent/35 text-accent ring-1 ring-line [&>svg]:mx-auto [&>svg]:w-[82%]">${AVATAR[who]}</div>`}
+        : `<div role="img" aria-label="Foto ${esc(p.nickname)} (belum ada)" class="mx-auto mt-6 mb-4 grid h-[230px] w-[180px] place-items-end overflow-hidden rounded-t-full rounded-b-xl border-4 border-card placeholder text-accent ring-1 ring-line [&>svg]:mx-auto [&>svg]:w-[82%]">${AVATAR[who]}</div>`}
       <p class="font-script text-5xl text-accent">${esc(p.nickname)}</p>
       <h3 class="mt-1 font-serif text-xl font-semibold">${esc(p.name)}</h3>
       ${p.parents ? `<p class="text-sm text-muted">${childOf}<br>${esc(p.parents)}</p>` : ''}
@@ -120,7 +120,7 @@
     // No photos yet → 5 placeholder tiles so the layout is visible.
     $('#gallery [data-list]').innerHTML = [1, 2, 3, 4, 5].map((n, i) => `
       <div role="img" aria-label="Foto ${n} (belum ada)"
-        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg bg-linear-to-br from-accent/10 to-accent/35 text-accent ${i % 3 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]'}">
+        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg placeholder text-accent ${i % 3 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]'}">
         <svg viewBox="0 0 24 24" class="w-10 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
         <span class="text-xs tracking-widest uppercase opacity-70">Foto ${n}</span>
