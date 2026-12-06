@@ -9,7 +9,7 @@ window.UNDANGAN = {
   timeZone: 'Asia/Jakarta',    // Asia/Jakarta (WIB) | Asia/Makassar (WITA) | Asia/Jayapura (WIT)
   timeZoneLabel: 'WIB',
 
-  cover: '',                   // contoh: 'assets/img/cover.jpg' (kosong = visual dummy)
+  cover: 'assets/img/cover.webp', // kosong ('') = visual dummy
   music: 'assets/music/janji-suci.mp3',
 
   // Subtitle lirik yang muncul sesuai lagu. Format LRC: [menit:detik.ratusan] teks
@@ -25,13 +25,13 @@ window.UNDANGAN = {
     nickname: 'Adam',
     name: 'Adam',
     parents: 'Bapak Hendra Pratama & Ibu Sari Wulandari',
-    photo: '',
+    photo: 'assets/img/adam.webp',
   },
   bride: {
     nickname: 'Hawa',
     name: 'Hawa',
     parents: 'Bapak Agus Setiawan & Ibu Rina Marlina',
-    photo: '',
+    photo: 'assets/img/hawa.webp',
   },
 
   // Salam & kalimat pembuka/penutup. Kosongkan ('') untuk menyembunyikan.
@@ -54,8 +54,14 @@ window.UNDANGAN = {
     { bank: 'DANA', number: '0812 3456 7890', name: 'Hawa' },
   ],
 
+  // Urutan tampil: foto ke-1, 4, 7, ... lebar (landscape); lainnya tegak (portrait).
+  // Foto terakhir yang sendirian di barisnya otomatis dibuat lebar. Kosong = 5 kotak foto dummy.
   gallery: [
-    // 'assets/img/1.jpg', 'assets/img/2.jpg',   (kosong = 5 kotak foto dummy)
+    'assets/img/galeri-01.webp', // landscape
+    'assets/img/galeri-02.webp', // portrait
+    'assets/img/cover.webp',     // portrait
+    'assets/img/galeri-03.webp', // landscape
+    'assets/img/galeri-04.webp', // landscape (terakhir → lebar)
   ],
 
   // URL Web App dari Google Apps Script (lihat README). Kosong = form RSVP tampil tapi belum tersambung.

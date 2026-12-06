@@ -109,10 +109,13 @@
   }
 
   // ---------- Gallery ----------
+  // Tiles 1, 4, 7… are wide; a last tile left alone in its row is made wide too, so no cell stays empty.
+  const wideTile = (i, n) => i % 3 === 0 || (i === n - 1 && i % 3 === 1);
+  const tileSize = (i, n) => (wideTile(i, n) ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]');
   if (C.gallery?.length) {
     $('#gallery [data-list]').innerHTML = C.gallery.map((src, i) => `
       <button type="button" data-full="${esc(src)}" aria-label="Perbesar foto ${i + 1}"
-        class="reveal cursor-zoom-in overflow-hidden rounded-lg ${i % 3 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]'}">
+        class="reveal cursor-zoom-in overflow-hidden rounded-lg ${tileSize(i, C.gallery.length)}">
         <img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" class="size-full object-cover transition duration-500 hover:scale-105">
       </button>`).join('');
     show($('#gallery'));
@@ -120,7 +123,7 @@
     // No photos yet → 5 placeholder tiles so the layout is visible.
     $('#gallery [data-list]').innerHTML = [1, 2, 3, 4, 5].map((n, i) => `
       <div role="img" aria-label="Foto ${n} (belum ada)"
-        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg placeholder text-accent ${i % 3 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]'}">
+        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg placeholder text-accent ${tileSize(i, 5)}">
         <svg viewBox="0 0 24 24" class="w-10 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
         <span class="text-xs tracking-widest uppercase opacity-70">Foto ${n}</span>
