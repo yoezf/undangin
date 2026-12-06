@@ -45,5 +45,5 @@ window.UNDANGAN = {
   ],
 
   // URL Web App dari Google Apps Script (lihat README). Kosong = form RSVP tampil tapi belum tersambung.
-  sheetUrl: '',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbxkH5Lxm4fJuhkaaJs957p0VCUSzmkURWzW9I68wMIMjd_gSYo55HHpxeWcc9ysfWc0/exec',
 };
