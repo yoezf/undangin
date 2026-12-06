@@ -5,7 +5,7 @@
 //  Jangan lupa juga ubah <title> dan meta og: di index.html (untuk preview WhatsApp).
 // ======================================================================
 window.UNDANGAN = {
-  theme: 'night',             // 'classic' | 'sage' | 'night'
+  theme: 'sage',              // 'classic' | 'sage' | 'night'
   timeZone: 'Asia/Jakarta',    // Asia/Jakarta (WIB) | Asia/Makassar (WITA) | Asia/Jayapura (WIT)
   timeZoneLabel: 'WIB',
 
