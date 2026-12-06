@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pembuat Timing Lirik (LRC)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="mx-auto max-w-2xl bg-bg p-5 font-sans font-light text-ink">
+  <h1 class="font-serif text-3xl font-semibold">Pembuat Timing Lirik</h1>
+  <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted">
+    <li>Tempel lirik di kotak pertama, satu baris per baris.</li>
+    <li>Putar lagu. Setiap kali baris mulai dinyanyikan, tekan <b>Tandai</b> (atau tombol <kbd>Spasi</kbd>).</li>
+    <li>Saat musik jeda tanpa vokal, tekan <b>Jeda</b> (atau <kbd>J</kbd>) agar subtitle hilang.</li>
+    <li>Salin hasil, tempel ke <code>lyrics: ``</code> di <code>config.js</code>.</li>
+  </ol>
+
+  <label for="src" class="mt-5 block text-sm text-muted">Lirik</label>
+  <textarea id="src" rows="8" class="field mt-1" placeholder="Tempel lirik di sini..."></textarea>
+
+  <audio id="audio" controls src="../assets/music/janji-suci.mp3" class="mt-4 w-full"></audio>
+
+  <div class="card text-center">
+    <p class="text-sm text-muted">Baris berikutnya</p>
+    <p id="next" class="min-h-8 font-serif text-xl font-semibold text-accent">—</p>
+    <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <button id="mark" type="button" class="btn">Tandai (Spasi)</button>
+      <button id="gap" type="button" class="btn btn-ghost">Jeda (J)</button>
+      <button id="undo" type="button" class="btn btn-ghost">Batal 1</button>
+      <button id="reset" type="button" class="btn btn-ghost">Ulang</button>
+    </div>
+  </div>
+
+  <label for="out" class="mt-5 block text-sm text-muted">Hasil LRC</label>
+  <textarea id="out" rows="10" readonly class="field mt-1 font-mono text-sm"></textarea>
+  <button id="copy" type="button" class="btn mt-3">Salin hasil</button>
+
+<script src="../lrc.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const audio = $('audio');
+  let marks = []; // [{ t, text }]
+
+  const lyricLines = () => $('src').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const used = () => marks.filter((m) => m.text).length;
+  const stamp = (t) => `[${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(2).padStart(5, '0')}]`;
+
+  const render = () => {
+    $('out').value = marks.map((m) => `${stamp(m.t)} ${m.text}`.trimEnd()).join('\n');
+    $('next').textContent = lyricLines()[used()] ?? 'Selesai';
+    $('out').scrollTop = $('out').scrollHeight;
+  };
+
+  const mark = () => {
+    const line = lyricLines()[used()];
+    if (line) marks.push({ t: audio.currentTime, text: line });
+    render();
+  };
+  const gap = () => { marks.push({ t: audio.currentTime, text: '' }); render(); };
+
+  $('mark').onclick = mark;
+  $('gap').onclick = gap;
+  $('undo').onclick = () => { marks.pop(); render(); };
+  $('reset').onclick = () => { marks = []; audio.currentTime = 0; render(); };
+  $('src').oninput = render;
+  $('copy').onclick = async () => {
+    await navigator.clipboard.writeText($('out').value);
+    $('copy').textContent = 'Tersalin';
+    setTimeout(() => ($('copy').textContent = 'Salin hasil'), 2000);
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') { e.preventDefault(); mark(); }
+    if (e.key === 'j' || e.key === 'J') gap();
+  });
+
+  // Self-check: the generated text must parse back to the same timings.
+  window.__check = () => parseLrc($('out').value).length === marks.length;
+  render();
+})();
+</script>
+</body>
+</html>

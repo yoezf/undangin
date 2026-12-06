@@ -10,11 +10,31 @@
   const calDate = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const show = (el) => el.classList.remove('hidden');
 
+  // Line icons (24×24, stroke = currentColor). Used instead of emoji so they match the theme on every device.
+  const ICONS = {
+    mapPin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+  };
+  const icon = (name, cls = 'size-4') =>
+    `<svg viewBox="0 0 24 24" class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+  // Opening/closing words come from config.js so the invitation isn't tied to one religion or family.
+  [['greeting', 'greeting'], ['opening', 'opening'], ['closing', 'closing'], ['closingGreeting', 'closing-greeting']].forEach(([key, id]) => {
+    if (C[key] === undefined) return;
+    $(`#${id}`).textContent = C[key];
+    if (!C[key]) $(`#${id}`).classList.add('hidden');
+  });
+
   // ---------- Static text ----------
   const couple = `${C.groom.nickname} & ${C.bride.nickname}`;
   document.documentElement.dataset.theme = C.theme;
   $$('[data-couple]').forEach((el) => (el.textContent = couple));
   $$('[data-date-long]').forEach((el) => (el.textContent = longDate(C.weddingAt)));
+  $$('[data-day]').forEach((el) => (el.textContent = fmt(C.weddingAt, { weekday: 'long' })));
   $$('[data-date-short]').forEach((el) => (el.textContent = fmt(C.weddingAt, { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', ' . ')));
   // No cover photo yet → themed gradient + rings ornament instead of a flat dark box.
   const RINGS = `<svg viewBox="0 0 120 70" class="mx-auto mb-4 w-24 opacity-90" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
@@ -80,8 +100,8 @@
         <p class="mt-3 font-medium">${esc(e.venue)}</p>
         ${e.address ? `<p class="text-muted">${esc(e.address)}</p>` : ''}
         <div class="mt-5 flex flex-wrap justify-center gap-2.5">
-          ${e.maps ? `<a class="btn" href="${esc(e.maps)}" target="_blank" rel="noopener">📍 Lihat Lokasi</a>` : ''}
-          <a class="btn btn-ghost" href="${esc(cal)}" target="_blank" rel="noopener">🗓 Simpan ke Kalender</a>
+          ${e.maps ? `<a class="btn" href="${esc(e.maps)}" target="_blank" rel="noopener">${icon('mapPin')} Lihat Lokasi</a>` : ''}
+          <a class="btn btn-ghost" href="${esc(cal)}" target="_blank" rel="noopener">${icon('calendar')} Simpan ke Kalender</a>
         </div>
       </div>`;
     }).join('');
@@ -117,7 +137,7 @@
           <p class="text-lg font-medium tracking-wide">${esc(g.number)}</p>
           <p class="text-sm text-muted">a.n. ${esc(g.name)}</p>
         </div>
-        <button type="button" class="btn btn-ghost" data-copy="${esc(String(g.number).replace(/\s+/g, ''))}">Salin</button>
+        <button type="button" class="btn btn-ghost" data-copy="${esc(String(g.number).replace(/\s+/g, ''))}">${icon('copy')} Salin</button>
       </div>`).join('');
     show($('#gifts'));
   }
@@ -182,9 +202,9 @@
     const copy = ev.target.closest('[data-copy]');
     if (copy) {
       await navigator.clipboard.writeText(copy.dataset.copy);
-      const t = copy.textContent;
-      copy.textContent = 'Tersalin ✓';
-      setTimeout(() => (copy.textContent = t), 2000);
+      const original = copy.innerHTML;
+      copy.innerHTML = `${icon('check')} Tersalin`;
+      setTimeout(() => (copy.innerHTML = original), 2000);
     }
     const full = ev.target.closest('[data-full]');
     if (full) {
@@ -195,17 +215,17 @@
   $('#lightbox').addEventListener('click', () => $('#lightbox').close());
 
   // ---------- RSVP & wishes (Google Sheet via Apps Script) ----------
-  const LABEL = { hadir: '✓ Hadir', tidak: 'Tidak hadir', ragu: 'Masih ragu' };
+  const LABEL = { hadir: `${icon('check', 'size-3.5')} Hadir`, tidak: 'Tidak hadir', ragu: 'Masih ragu' };
   const wishHtml = (w) => `
-    <div class="rounded-2xl border border-line bg-bg p-4">
+    <div class="rounded-2xl border border-line bg-card p-4">
       <strong class="block font-medium">${esc(w.name)}</strong>
-      <small class="text-muted">${LABEL[w.attendance] ?? ''}${w.time ? ' · ' + esc(fmt(w.time, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>
+      <small class="inline-flex items-center gap-1 text-muted">${LABEL[w.attendance] ?? ''}${w.time ? ' · ' + esc(fmt(w.time, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>
       <p class="mt-1.5 whitespace-pre-line">${esc(w.message)}</p>
     </div>`;
   const alertBox = (msg, ok) => {
     const a = $('#rsvp-alert');
-    a.textContent = msg;
-    a.className = `rounded-xl border px-4 py-3 text-sm ${ok ? 'border-accent' : 'border-red-600 text-red-600'}`;
+    a.innerHTML = `${icon(ok ? 'heart' : 'alert', 'size-5')}<span>${esc(msg)}</span>`;
+    a.className = `flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${ok ? 'border-accent text-accent' : 'border-red-600 text-red-600'}`;
   };
 
   if (C.sheetUrl) {
@@ -230,7 +250,7 @@
       if (!out.ok) throw new Error(out.error);
       const data = Object.fromEntries(new FormData(form));
       if (data.message.trim()) $('#wishes').insertAdjacentHTML('afterbegin', wishHtml({ ...data, time: new Date().toISOString() }));
-      alertBox('Terima kasih! Konfirmasi dan ucapan Anda sudah kami terima. 🤍', true);
+      alertBox('Terima kasih! Konfirmasi dan ucapan Anda sudah kami terima.', true);
       form.message.value = '';
     } catch (err) {
       alertBox(err.message && err.message !== 'Failed to fetch' ? err.message : 'Gagal mengirim, periksa koneksi lalu coba lagi.', false);

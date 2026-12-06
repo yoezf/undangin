@@ -34,7 +34,13 @@ window.UNDANGAN = {
     photo: '',
   },
 
-  quote: 'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.\n— QS. Ar-Rum: 21',
+  // Salam & kalimat pembuka/penutup. Kosongkan ('') untuk menyembunyikan.
+  greeting: "Assalamu'alaikum Wr. Wb.",
+  opening: 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:',
+  closing: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
+  closingGreeting: "Wassalamu'alaikum Wr. Wb.",
+
+  quote:'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.\n— QS. Ar-Rum: 21',
 
   events: [
     { name: 'Akad Nikah', start: '2027-02-06T08:00:00+07:00', end: '2027-02-06T10:00:00+07:00',
