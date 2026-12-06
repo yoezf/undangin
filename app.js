@@ -16,7 +16,16 @@
   $$('[data-couple]').forEach((el) => (el.textContent = couple));
   $$('[data-date-long]').forEach((el) => (el.textContent = longDate(C.weddingAt)));
   $$('[data-date-short]').forEach((el) => (el.textContent = fmt(C.weddingAt, { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', ' . ')));
-  if (C.cover) ['#cover', '#side', '#hero'].forEach((s) => ($(s).style.backgroundImage = `url("${encodeURI(C.cover)}")`));
+  // No cover photo yet → themed gradient + rings ornament instead of a flat dark box.
+  const RINGS = `<svg viewBox="0 0 120 70" class="mx-auto mb-4 w-24 opacity-90" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+    <circle cx="45" cy="40" r="24"/><circle cx="75" cy="40" r="24"/><path d="M38 10l7-7 7 7-7 6z" fill="currentColor" stroke="none"/></svg>`;
+  ['#cover', '#side', '#hero'].forEach((s) => {
+    if (C.cover) $(s).style.backgroundImage = `url("${encodeURI(C.cover)}")`;
+    else {
+      $(s).classList.add('no-photo');
+      ($(`${s} > div`) || $(s)).insertAdjacentHTML('afterbegin', RINGS);
+    }
+  });
 
   const guest = new URLSearchParams(location.search).get('to')?.trim().slice(0, 100);
   if (guest) {
@@ -30,10 +39,25 @@
   }
 
   // ---------- Couple ----------
-  $('#couple').innerHTML = [[C.groom, 'Putra dari'], [C.bride, 'Putri dari']].map(([p, childOf], i) => `
+  // Placeholder silhouettes shown until real photos are set in config.js.
+  const AVATAR = {
+    groom: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true">
+      <path d="M8 150c0-32 23-50 52-50s52 18 52 50z" opacity=".85"/>
+      <path d="M50 100l10 22 10-22z" fill="var(--card)"/><path d="M57 106h6l2 30-5 6-5-6z" opacity=".95"/>
+      <circle cx="60" cy="60" r="25" opacity=".55"/>
+      <path d="M34 58c-1-20 11-32 27-32 15 0 27 11 26 30-5-9-14-13-26-13-12 0-21 5-27 15z"/></svg>`,
+    bride: `<svg viewBox="0 0 120 150" fill="currentColor" aria-hidden="true">
+      <path d="M28 62c0-24 14-38 32-38s32 14 32 38v34c0 8-6 12-14 12H42c-8 0-14-4-14-12z"/>
+      <path d="M8 150c0-30 23-46 52-46s52 16 52 46z" opacity=".85"/>
+      <circle cx="60" cy="62" r="23" opacity=".55"/>
+      <path d="M37 62c2-15 11-22 23-22s21 7 23 22c-6-6-14-9-23-9s-17 3-23 9z"/></svg>`,
+  };
+  $('#couple').innerHTML = [[C.groom, 'Putra dari', 'groom'], [C.bride, 'Putri dari', 'bride']].map(([p, childOf, who], i) => `
     ${i ? '<p class="reveal my-8 font-script text-5xl text-accent">&amp;</p>' : ''}
     <div class="reveal">
-      ${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" class="mx-auto mt-6 mb-4 h-[230px] w-[180px] rounded-t-full rounded-b-xl border-4 border-card object-cover ring-1 ring-line">` : ''}
+      ${p.photo
+        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" class="mx-auto mt-6 mb-4 h-[230px] w-[180px] rounded-t-full rounded-b-xl border-4 border-card object-cover ring-1 ring-line">`
+        : `<div role="img" aria-label="Foto ${esc(p.nickname)} (belum ada)" class="mx-auto mt-6 mb-4 grid h-[230px] w-[180px] place-items-end overflow-hidden rounded-t-full rounded-b-xl border-4 border-card bg-linear-to-b from-accent/10 to-accent/35 text-accent ring-1 ring-line [&>svg]:mx-auto [&>svg]:w-[82%]">${AVATAR[who]}</div>`}
       <p class="font-script text-5xl text-accent">${esc(p.nickname)}</p>
       <h3 class="mt-1 font-serif text-xl font-semibold">${esc(p.name)}</h3>
       ${p.parents ? `<p class="text-sm text-muted">${childOf}<br>${esc(p.parents)}</p>` : ''}
@@ -72,6 +96,16 @@
         <img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" class="size-full object-cover transition duration-500 hover:scale-105">
       </button>`).join('');
     show($('#gallery'));
+  } else {
+    // No photos yet → 5 placeholder tiles so the layout is visible.
+    $('#gallery [data-list]').innerHTML = [1, 2, 3, 4, 5].map((n, i) => `
+      <div role="img" aria-label="Foto ${n} (belum ada)"
+        class="reveal grid place-content-center justify-items-center gap-1 rounded-lg bg-linear-to-br from-accent/10 to-accent/35 text-accent ${i % 3 === 0 ? 'col-span-2 aspect-[4/3]' : 'aspect-[3/4]'}">
+        <svg viewBox="0 0 24 24" class="w-10 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+        <span class="text-xs tracking-widest uppercase opacity-70">Foto ${n}</span>
+      </div>`).join('');
+    show($('#gallery'));
   }
 
   // ---------- Gifts ----------
@@ -106,6 +140,32 @@
     if (audio.paused) play();
     else { audio.pause(); musicBtn.classList.remove('playing'); }
   });
+
+  // ---------- Lyric subtitles ----------
+  const lyricBox = $('#lyric');
+  let lines = null;
+  let current = -2;
+  const syncLyric = () => {
+    if (!C.lyrics) return;
+    lines ??= parseLrc(C.lyrics); // parsed lazily so config can still change before the first play
+    const i = lyricAt(lines, audio.currentTime);
+    if (i !== current) {
+      current = i;
+      const line = lines[i];
+      if (!line?.text) lyricBox.innerHTML = ''; // before the first line or an instrumental gap
+      else {
+        // Fill over the time until the next line, capped so long gaps don't stall the effect.
+        const next = lines[i + 1]?.t ?? line.t + 5;
+        const dur = Math.min(Math.max(next - audio.currentTime, 0.8), 10).toFixed(2);
+        lyricBox.innerHTML = `<span class="lyric-line"><span style="--dur:${dur}s">${esc(line.text)}</span></span>`;
+      }
+    }
+  };
+  // timeupdate fires ~4×/s and, unlike requestAnimationFrame, keeps firing in background tabs.
+  audio.addEventListener('timeupdate', syncLyric);
+  audio.addEventListener('play', () => lyricBox.classList.remove('paused'));
+  audio.addEventListener('pause', () => lyricBox.classList.add('paused'));
+  audio.addEventListener('seeked', () => { current = -2; syncLyric(); });
 
   // ---------- Countdown ----------
   const target = new Date(C.weddingAt).getTime();

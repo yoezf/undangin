@@ -41,3 +41,31 @@ dialog::backdrop { background: rgb(0 0 0 / .9); }
   .reveal { opacity: 1; transform: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* No cover photo yet: themed gradient with soft circles instead of a flat dark box. */
+.photo-overlay.no-photo {
+  background-image:
+    radial-gradient(circle at 15% 12%, rgb(255 255 255 / .14) 0 14%, transparent 14.5%),
+    radial-gradient(circle at 88% 85%, rgb(255 255 255 / .10) 0 22%, transparent 22.5%),
+    radial-gradient(circle at 80% 18%, rgb(255 255 255 / .06) 0 8%, transparent 8.5%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 80%, #000), color-mix(in srgb, var(--accent) 35%, #000));
+}
+
+/* Lyric subtitles: each line slides in, then fills left→right over the line's duration (karaoke style). */
+.lyric-line {
+  display: inline-block; max-width: 100%; padding: .5rem 1rem; border-radius: 1rem;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(6px);
+  font: 500 1.05rem/1.4 "Cormorant Garamond", serif; letter-spacing: .01em;
+  animation: lyric-in .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.lyric-line > span {
+  background: linear-gradient(90deg, #fff 50%, rgb(255 255 255 / .45) 50%) 100% 0 / 200% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: lyric-fill var(--dur, 4s) linear both;
+}
+#lyric.paused * { animation-play-state: paused; }
+@keyframes lyric-in { from { opacity: 0; transform: translateY(14px) scale(.97); filter: blur(4px); } }
+@keyframes lyric-fill { to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lyric-line > span { background: none; color: #fff; }
+}

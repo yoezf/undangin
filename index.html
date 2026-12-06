@@ -121,11 +121,14 @@
 </main>
 
 <audio id="audio" loop preload="none"></audio>
+<!-- Lyric subtitles, synced to the song (lyrics in config.js) -->
+<div id="lyric" aria-hidden="true" class="pointer-events-none fixed inset-x-4 bottom-20 z-40 text-center text-white lg:right-0 lg:left-auto lg:w-[520px] lg:px-6"></div>
 <button id="music" type="button" aria-label="Putar / jeda musik" class="fixed right-4 bottom-4 z-40 hidden size-12 place-items-center rounded-full bg-accent text-accent-ink shadow-lg">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
 </button>
 
 <script src="config.js"></script>
+<script src="lrc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

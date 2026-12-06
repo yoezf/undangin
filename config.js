@@ -9,8 +9,16 @@ window.UNDANGAN = {
   timeZone: 'Asia/Jakarta',    // Asia/Jakarta (WIB) | Asia/Makassar (WITA) | Asia/Jayapura (WIT)
   timeZoneLabel: 'WIB',
 
-  cover: '',                   // contoh: 'assets/img/cover.jpg'
-  music: '',                   // contoh: 'assets/music.mp3'
+  cover: '',                   // contoh: 'assets/img/cover.jpg' (kosong = visual dummy)
+  music: 'assets/music/janji-suci.mp3',
+
+  // Subtitle lirik yang muncul sesuai lagu. Format LRC: [menit:detik.ratusan] teks
+  // Tempel lirik lagu Anda di antara tanda ` ` dengan waktunya, contoh format:
+  //   [00:14.20] (teks baris pertama)
+  //   [00:18.90] (teks baris kedua)
+  //   [00:23.50]              ← baris kosong = subtitle hilang (jeda musik)
+  // Kosongkan ('') jika tidak ingin subtitle.
+  lyrics: ``,
   weddingAt: '2027-02-06T08:00:00+07:00', // untuk hitung mundur
 
   groom: {
@@ -41,7 +49,7 @@ window.UNDANGAN = {
   ],
 
   gallery: [
-    // 'assets/img/1.jpg', 'assets/img/2.jpg',
+    // 'assets/img/1.jpg', 'assets/img/2.jpg',   (kosong = 5 kotak foto dummy)
   ],
 
   // URL Web App dari Google Apps Script (lihat README). Kosong = form RSVP tampil tapi belum tersambung.

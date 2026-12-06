@@ -4,7 +4,7 @@
   "scripts": {
     "build": "tailwindcss -i src/input.css -o assets/style.css --minify",
     "dev": "tailwindcss -i src/input.css -o assets/style.css --watch",
-    "test": "node apps-script/test.js"
+    "test": "node apps-script/test.js && node lrc.test.js"
   },
   "type": "commonjs",
   "devDependencies": {
