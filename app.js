@@ -128,6 +128,10 @@
         <p class="flex items-center justify-center gap-2">${icon('clock')} ${time(e.start)} ${esc(C.timeZoneLabel)} – ${e.end ? time(e.end) : 'selesai'}</p>
         <p class="mt-3 font-medium">${esc(e.venue)}</p>
         ${e.address ? `<p class="text-muted">${esc(e.address)}</p>` : ''}
+        ${location ? `<div class="map-frame mt-4 overflow-hidden rounded-xl ring-1 ring-line">
+          <iframe src="https://maps.google.com/maps?q=${encodeURIComponent(location)}&z=16&output=embed" title="Peta lokasi ${esc(e.name)}"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="block h-56 w-full border-0"></iframe>
+        </div>` : ''}
         <div class="mt-5 flex flex-wrap justify-center gap-2">
           ${e.maps ? `<a class="btn" href="${esc(e.maps)}" target="_blank" rel="noopener">${icon('mapPin')} Buka Maps</a>` : ''}
           ${location ? `<button type="button" class="btn btn-ghost" data-copy="${esc(location)}">${icon('copy')} Salin alamat</button>` : ''}
@@ -210,8 +214,15 @@
   });
 
   // ---------- Gifts ----------
-  if (C.gifts?.length || C.giftAddress) {
-    $('#hadiah [data-list]').innerHTML = (C.gifts || []).map((g) => `
+  if (C.gifts?.length || C.giftAddress || C.qris?.image) {
+    $('#hadiah [data-list]').innerHTML = (C.qris?.image ? `
+      <div class="card reveal text-center">
+        <p class="eyebrow text-muted">${C.qris.sample ? 'QRIS (contoh)' : 'QRIS — semua bank &amp; e-wallet'}</p>
+        ${C.qris.sample ? '<p class="mt-1 text-xs text-muted">QR contoh berisi link undangan, bukan untuk pembayaran.</p>' : ''}
+        <img src="${esc(C.qris.image)}" alt="QRIS ${esc(C.qris.name)}" loading="lazy" decoding="async" class="mx-auto mt-4 w-56 max-w-full rounded-xl bg-white p-3 ring-1 ring-line">
+        ${C.qris.name ? `<p class="mt-2 text-sm text-muted">a.n. ${esc(C.qris.name)}</p>` : ''}
+        <a class="btn btn-ghost mt-4" href="${esc(C.qris.image)}" download>${icon('download')} Simpan QRIS</a>
+      </div>` : '') + (C.gifts || []).map((g) => `
       <div class="card reveal flex items-center justify-between gap-4 text-left">
         <div class="min-w-0">
           <p class="eyebrow text-muted">${esc(g.bank)}</p>
@@ -309,7 +320,14 @@
       return;
     }
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
-    $$('#countdown [data-u]').forEach((el) => (el.textContent = v[el.dataset.u]));
+    $$('#countdown [data-u]').forEach((el) => {
+      if (el.textContent === String(v[el.dataset.u])) return;
+      el.textContent = v[el.dataset.u];
+      // Restart the 3D flip each time the number changes.
+      el.classList.remove('flip');
+      void el.offsetWidth;
+      el.classList.add('flip');
+    });
   };
   const timer = setInterval(tick, 1000);
   tick();
@@ -412,6 +430,60 @@
   };
   moreBtn.addEventListener('click', loadWishes);
   loadWishes();
+
+  // ---------- Motion effects (skipped entirely for visitors who ask for reduced motion) ----------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Falling leaves / petals: a few CSS-animated SVGs, started once the invitation is opened.
+  const SHAPES = {
+    leaves: '<path d="M12 2C6 6 4 12 6 18c1 2 3 3 6 4 3-1 5-2 6-4 2-6 0-12-6-16z"/><path d="M12 5v16" stroke="rgb(0 0 0 / .18)" stroke-width="1" fill="none"/>',
+    petals: '<path d="M12 3c4 3 6 7 4 12-1 3-3 5-4 6-1-1-3-3-4-6-2-5 0-9 4-12z"/>',
+  };
+  const startFalling = () => {
+    const shape = SHAPES[C.effect];
+    if (!shape || calm) return;
+    const layer = $('#falling');
+    const count = innerWidth < 640 ? 9 : 14;
+    layer.innerHTML = Array.from({ length: count }, () => {
+      const size = 12 + Math.random() * 12;
+      return `<span class="faller" style="left:${(Math.random() * 100).toFixed(1)}%;--fall:${(9 + Math.random() * 8).toFixed(1)}s;--delay:-${(Math.random() * 15).toFixed(1)}s;--sway:${(20 + Math.random() * 40).toFixed(0)}px;--spin:${Math.random() < .5 ? -1 : 1};--size:${size.toFixed(0)}px;--alpha:${(.45 + Math.random() * .4).toFixed(2)}">
+        <svg viewBox="0 0 24 24" fill="currentColor">${shape}</svg></span>`;
+    }).join('');
+  };
+  $('#open').addEventListener('click', startFalling);
+  // Don't animate in a background tab (saves battery on phones).
+  document.addEventListener('visibilitychange', () => $('#falling').classList.toggle('paused', document.hidden));
+
+  if (!calm) {
+    // 3D tilt on cards and photos following the pointer (desktop/tablet with a mouse or pen).
+    document.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      const el = ev.target.closest('.tilt');
+      $$('.tilt.tilting').forEach((t) => { if (t !== el) { t.classList.remove('tilting'); t.style.transform = ''; } });
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width - 0.5;
+      const y = (ev.clientY - r.top) / r.height - 0.5;
+      el.classList.add('tilting');
+      el.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateZ(6px)`;
+    });
+
+    // Parallax: the hero photo moves slower than the page for depth.
+    const hero = $('#hero');
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking || !C.cover) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(scrollY, innerHeight * 1.2);
+        hero.style.backgroundPosition = `center calc(50% + ${(y * 0.35).toFixed(1)}px)`;
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  // Mark the elements that get the 3D treatment.
+  $$('#couple img, #couple [role=img], #acara article, #hadiah .card, #galeri [data-photo], #kisah img').forEach((el) => el.classList.add('tilt'));
 
   // ---------- Reveal on scroll ----------
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {

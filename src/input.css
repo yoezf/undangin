@@ -37,9 +37,12 @@
   .photo-overlay { @apply relative bg-neutral-800 bg-cover bg-center text-white before:absolute before:inset-0 before:bg-linear-to-b before:from-black/20 before:to-black/65 *:relative; }
 }
 
-.cover { transition: transform 1s cubic-bezier(.7,0,.3,1), opacity 1s; }
-.cover.opened { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s, transform .9s; }
+/* Opening: the cover swings up and away like an envelope flap (3D, hinged at the top). */
+.cover { transform-origin: 50% 0; transition: transform 1.1s cubic-bezier(.7,0,.3,1), opacity 1.1s; }
+.cover.opened { transform: perspective(1400px) rotateX(78deg) translateY(-12%); opacity: 0; pointer-events: none; }
+
+/* Sections unfold towards the reader as they scroll into view. */
+.reveal { opacity: 0; transform: perspective(900px) rotateX(16deg) translateY(28px); transform-origin: 50% 100%; transition: opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 .playing svg { animation: spin 4s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -109,3 +112,49 @@ dialog::backdrop { background: rgb(0 0 0 / .9); }
 /* Love story timeline line. */
 .timeline { position: relative; }
 .timeline::before { content: ""; position: absolute; top: .5rem; bottom: .5rem; left: 1.1rem; width: 1px; background: var(--line); }
+
+/* ---------- Depth & motion ---------- */
+
+/* Layered soft shadows make cards and photos sit above the page. */
+.card, .map-frame, #couple img, #couple [role=img], #galeri [data-photo], #kisah img {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 18px -6px rgb(0 0 0 / .14), 0 22px 40px -18px rgb(0 0 0 / .22);
+}
+#countdown > div { box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 10px 24px -12px rgb(0 0 0 / .5); }
+
+/* Pointer tilt (set by app.js); smooth return when the pointer leaves. */
+.tilt { transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; will-change: transform; }
+.tilt.tilting { transition: transform .08s linear; box-shadow: 0 2px 4px rgb(0 0 0 / .08), 0 18px 36px -10px rgb(0 0 0 / .28); }
+
+/* Countdown digits flip in 3D when they change. */
+#countdown b { display: block; transform-style: preserve-3d; }
+#countdown b.flip { animation: flip .45s cubic-bezier(.3,.7,.3,1); }
+@keyframes flip { from { transform: perspective(300px) rotateX(-90deg); opacity: .2; } }
+
+/* Falling leaves/petals: fall (outer) + sway & spin (svg), each with its own random timing. */
+.faller {
+  position: absolute; top: -40px; width: var(--size); height: var(--size); color: var(--accent); opacity: var(--alpha);
+  animation: fall var(--fall) linear var(--delay) infinite;
+}
+.faller svg { width: 100%; height: 100%; animation: sway calc(var(--fall) / 3) ease-in-out var(--delay) infinite alternate; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .15)); }
+#falling.paused .faller, #falling.paused .faller svg { animation-play-state: paused; }
+@keyframes fall { to { transform: translateY(calc(100vh + 80px)); } }
+@keyframes sway {
+  from { transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--spin) * -35deg)) rotateY(0deg); }
+  to   { transform: translateX(var(--sway)) rotate(calc(var(--spin) * 55deg)) rotateY(180deg); }
+}
+
+/* Credit line: the name shimmers (a bright sweep across the letters) and glows with a slow pulse. */
+.credit { color: #fff; text-shadow: 0 0 10px rgb(255 255 255 / .55), 0 0 22px var(--accent); animation: glow 2.4s ease-in-out infinite; }
+.credit-name {
+  background: linear-gradient(110deg, #fff 0%, #fff 40%, #ffd96b 47%, #fffbe6 50%, #ffd96b 53%, #fff 60%, #fff 100%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: shimmer 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgb(255 233 168 / .7));
+}
+.credit-icon { filter: drop-shadow(0 0 5px rgb(255 255 255 / .8)); animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes shimmer { 0% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
+@keyframes glow { 50% { text-shadow: 0 0 16px rgb(255 255 255 / .9), 0 0 36px var(--accent); } }
+@keyframes twinkle { 50% { transform: scale(1.18) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .credit-name { -webkit-text-fill-color: #fff; background: none; }
+}

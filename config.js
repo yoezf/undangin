@@ -8,6 +8,7 @@ window.UNDANGAN = {
   theme: 'golden',            // 'golden' (senja, cocok dgn foto taman) | 'classic' | 'sage' | 'night'
   timeZone: 'Asia/Jakarta',    // Asia/Jakarta (WIB) | Asia/Makassar (WITA) | Asia/Jayapura (WIT)
   timeZoneLabel: 'WIB',
+  effect: 'leaves',            // animasi yang berjatuhan: 'leaves' (daun) | 'petals' (kelopak bunga) | 'none'
 
   cover: 'assets/img/cover.webp', // kosong ('') = visual dummy
   music: 'assets/music/janji-suci.mp3',
@@ -26,21 +27,29 @@ window.UNDANGAN = {
     name: 'Adam',
     parents: 'Bapak Hendra Pratama & Ibu Sari Wulandari',
     photo: 'assets/img/adam.webp',
-    instagram: '',   // contoh: '@namaakun' — kosong = tidak tampil
-    bio: '',         // deskripsi singkat, kosong = tidak tampil
+    instagram: '@adam.contoh',   // kosong ('') = tidak tampil
+    bio: 'Putra pertama yang gemar mendaki gunung dan menyeduh kopi.', // kosong = tidak tampil
   },
   bride: {
     nickname: 'Hawa',
     name: 'Hawa',
     parents: 'Bapak Agus Setiawan & Ibu Rina Marlina',
     photo: 'assets/img/hawa.webp',
-    instagram: '',
-    bio: '',
+    instagram: '@hawa.contoh',
+    bio: 'Putri kedua yang suka membaca dan merangkai bunga.',
   },
 
-  // Kisah cinta (timeline). Kosong = bagian tidak tampil. Contoh satu item:
-  //   { title: 'Pertama bertemu', date: 'Maret 2021', description: 'Cerita singkat...', photo: 'assets/img/kisah-1.webp' },
-  loveStories: [],
+  // Kisah cinta (timeline). Kosong ([]) = bagian tidak tampil. Semua di bawah ini CONTOH.
+  loveStories: [
+    { title: 'Pertama Bertemu', date: 'Maret 2021', photo: 'assets/img/galeri-02.webp',
+      description: 'Kami pertama kali bertemu di sebuah acara komunitas. Obrolan singkat tentang buku berlanjut menjadi pertemanan.' },
+    { title: 'Menjalin Hubungan', date: 'Agustus 2022', photo: '',
+      description: 'Setelah lebih dari setahun saling mengenal, kami memutuskan untuk melangkah bersama.' },
+    { title: 'Lamaran', date: 'Juni 2026', photo: 'assets/img/galeri-04.webp',
+      description: 'Dengan restu kedua keluarga, lamaran berlangsung hangat dan sederhana.' },
+    { title: 'Hari Pernikahan', date: 'Februari 2027', photo: '',
+      description: 'Dan kini kami siap memulai babak baru. Doa restu Anda sangat berarti bagi kami.' },
+  ],
 
   // Salam & kalimat pembuka/penutup. Kosongkan ('') untuk menyembunyikan.
   greeting: "Assalamu'alaikum Wr. Wb.",
@@ -62,7 +71,13 @@ window.UNDANGAN = {
     { bank: 'DANA', number: '0812 3456 7890', name: 'Hawa' },
   ],
   // Alamat kirim kado fisik (boleh beberapa baris). Kosong = tidak tampil.
-  giftAddress: '',
+  giftAddress: 'Adam & Hawa (contoh)\nJl. Melati No. 12, Bandung 40123\n0812-0000-0000',
+
+  // QRIS: gambar QR asli dari aplikasi bank/e-wallet Anda (screenshot/unduhan), taruh di assets/img/.
+  // Kosong = tidak tampil. Jangan pakai QR buatan sendiri — tamu harus membayar ke akun Anda.
+  // sample: true = QR contoh (berisi link undangan, BUKAN pembayaran); tampil dengan label "Contoh".
+  // Ganti dengan QRIS asli: { image: 'assets/img/qris.png', name: 'Nama pemilik', sample: false }
+  qris: { image: 'assets/img/qris-contoh.svg', name: 'Adam & Hawa', sample: true },
 
   // Urutan tampil: foto ke-1, 4, 7, ... lebar (landscape); lainnya tegak (portrait).
   // Foto terakhir yang sendirian di barisnya otomatis dibuat lebar. Kosong = 5 kotak foto dummy.
